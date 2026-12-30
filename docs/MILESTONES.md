@@ -59,6 +59,24 @@ No Proxy queues, command interpretation, TOTP checks or Client/Server code.
 Planning order: T4 delivery/routing → P3 contracts → P4. These contracts can be
 validated standalone; P3 does not claim T4 or live Client integration is complete.
 
+## P4 — Session and file-transfer contracts (implemented)
+
+P4A defines opaque committed-context replacement, invalidation, clearing and
+Client-authoritative restoration, with context-free correlation references.
+P4B defines file format/content length/ETag metadata, cache eligibility/expiry,
+authorization scope/version, upload-required/reuse/upload-result responses and
+exact-key invalidation. See [SESSION-V1.md](SESSION-V1.md) and
+[FILES-V1.md](FILES-V1.md).
+
+Acceptance: standalone consumers validate these transport operations without
+interpreting application payloads; golden exchanges, negative/cross-scope tests,
+P1–P3 compatibility and `composer check` pass. No Client/Server/Proxy runtime,
+Redis/MariaDB storage, file transfer, queue, offline snapshot or permission logic.
+
+Planning order: P3 → P4 alongside Proxy T5 session integration and T6/T7
+routing/file caching → P5 stabilization. Package completion does not claim
+those Proxy milestones or live integration are complete.
+
 ## Integration sequence
 
 Build the shared package and private Telegram Proxy in their respective projects.

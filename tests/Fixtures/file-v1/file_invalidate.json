@@ -1,0 +1,21 @@
+{
+  "protocol_version": "1",
+  "kind": "file_invalidate",
+  "id": "file_invalidate",
+  "instance_id": "instance-example",
+  "scope": {
+    "bot_id": "900000001",
+    "user_id": "900000002",
+    "chat_id": "-900000003",
+    "authorization_scope": "opaque-example",
+    "authorization_version": "authorization-example"
+  },
+  "metadata": {
+    "format": "pdf",
+    "content_type": "application/pdf",
+    "content_length": "9007199254740993",
+    "etag": "\"synthetic-etag\"",
+    "cacheable": true,
+    "expires_at": 2000000000
+  }
+}

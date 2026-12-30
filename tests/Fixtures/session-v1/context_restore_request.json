@@ -1,0 +1,9 @@
+{
+  "protocol_version": "1",
+  "kind": "context_restore_request",
+  "id": "context_restore_request",
+  "instance_id": "instance-example",
+  "bot_id": "900000001",
+  "user_id": "900000002",
+  "session_id": "session-example"
+}

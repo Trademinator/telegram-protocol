@@ -76,3 +76,14 @@ bind authenticated identity, outstanding state, deadlines, connection freshness
 and actual Telegram delivery/deletion. Notifications remain one-way and immediate.
 No transport service, queue, timer, replay, financial semantics or new runtime
 dependency is introduced. P1 and P2 contracts remain unchanged.
+
+## P4 boundary
+
+`SessionMessage` carries only opaque Client-committed context and scoped restore
+correlation; `SessionReference` drops context. `FileMessage`, `FileScope` and
+`FileMetadata` describe file references and immediate upload/reuse/invalidation.
+See `SESSION-V1.md` and `FILES-V1.md`. Pure validation/time predicates do not
+implement sessions, cache persistence, authorization or file transfer. The
+application enforces current identity, pending state, revocation, fresh online
+Client authorization, expiry and cleanup. Only file references may be cached
+in MariaDB; no text or offline snapshot. P1–P3 contracts stay unchanged.

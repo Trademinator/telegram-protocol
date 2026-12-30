@@ -3,7 +3,7 @@
 Public, MIT-licensed Composer package: `trademinator/telegram-protocol`.
 Intended repository: `Trademinator/telegram-protocol`.
 
-**P1–P3: transport, authentication and delivery contracts.** Implements wire protocol `1`, immutable
+**P1–P4: transport, authentication, delivery, session and file contracts.** Implements wire protocol `1`, immutable
 validated envelopes, Telegram-native identifier context, opaque payloads,
 transport statuses/errors/priorities and protocol-only negotiation. Includes
 compatibility fixtures and negative validation tests. It does not run a Proxy.
@@ -19,6 +19,11 @@ responses, progress, late output, receipts, original-message deletion and one-wa
 notifications. Correlation retains instance/native Telegram attribution using
 payload-free references. Offline, uncertain and rate-limited outcomes are explicit;
 no queues, replay, automatic retry or application semantics are implemented.
+
+P4 adds [opaque committed-session context contracts](docs/SESSION-V1.md) and
+[file-transfer/reference contracts](docs/FILES-V1.md), including scoped correlation,
+Client-controlled cache eligibility/expiry, fresh-upload responses and invalidation.
+Session storage, online authorization and actual file transfer remain application work.
 
 ## Requirements and checks
 

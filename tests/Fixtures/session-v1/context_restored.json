@@ -1,0 +1,12 @@
+{
+  "protocol_version": "1",
+  "kind": "context_restored",
+  "id": "context_restored",
+  "instance_id": "instance-example",
+  "bot_id": "900000001",
+  "user_id": "900000002",
+  "session_id": "session-example",
+  "reply_to": "context_restore_request",
+  "revision": "revision-example",
+  "context": "opaque synthetic context • {\"not\":\"decoded\"}"
+}

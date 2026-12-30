@@ -1,0 +1,10 @@
+{
+  "protocol_version": "1",
+  "kind": "context_unavailable",
+  "id": "context_unavailable",
+  "instance_id": "instance-example",
+  "bot_id": "900000001",
+  "user_id": "900000002",
+  "session_id": "session-example",
+  "reply_to": "context_restore_request"
+}

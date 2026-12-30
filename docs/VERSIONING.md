@@ -55,3 +55,11 @@ wire representations and fixtures remain unchanged. Adapters must integrate the
 P3 format explicitly on their delivery route/phase; a protocol-1 selection alone
 does not establish that a pre-P3 application implements this format. There is no
 fallback reinterpretation, capability negotiation or implicit version retirement.
+
+## P4 session and file contracts
+
+`SESSION-V1.md` and `FILES-V1.md` are separately decoded protocol-1 companion
+formats. P1–P3 code and fixtures remain intact. Explicit route/phase integration
+selects these parsers; protocol-1 negotiation alone does not establish a pre-P4
+consumer's support. No feature negotiation, fallback parser or retirement is
+introduced. Contract tests exercise all old/new parser boundaries.

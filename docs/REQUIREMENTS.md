@@ -86,3 +86,18 @@ confirmations, circumvent revocation, replay operations or override authorizatio
 
 P2 defines structures only in `CONTROL-V1.md`; application implementation enforces
 these requirements. Credentials/codes are never logged or retained as text.
+
+## TP4/TP11/TP12 details carried forward for P4
+
+The Client controls file cacheability, opaque ETag, expiration and authorization
+scope/version. Telegram file_id reuse requires fresh online Client authorization
+and isolation by instance, bot, user, chat, opaque scope/version, ETag and format.
+Expired/rejected references require fresh upload for a currently authorized offer.
+No authorization denial may be turned into permission to upload. Cache only
+file references in MariaDB; never text, bytes or offline snapshots. Redis session
+expiry is 30 days of inactivity; paired registrations remain indefinite.
+
+Session context is Client-committed and opaque. Replacement, invalidation,
+restoration and clearing cannot revive confirmations, credentials or permission.
+`SESSION-V1.md` and `FILES-V1.md` specify the P4 transport representations;
+applications retain all state, authentication, authorization and cleanup duties.

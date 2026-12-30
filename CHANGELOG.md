@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — P4 (2026-12-30)
+
+- Add opaque session replacement, invalidation, clearing and restoration contracts
+  with context-free scoped correlation.
+- Add file metadata, scoped authorization generations, cache expiry predicates,
+  upload-required/reuse/upload-result responses and reference invalidation.
+- Add strict golden/negative/interoperability tests and normative contract docs;
+  preserve P1–P3 contracts and all application ownership boundaries.
+
 ## Unreleased — P3 (2026-12-30)
 
 - Add separate immutable delivery records for input, responses, progress, late

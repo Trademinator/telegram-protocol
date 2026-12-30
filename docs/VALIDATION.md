@@ -1,5 +1,35 @@
 # Validation records
 
+## P4 — 2026-12-30
+
+Implemented on Andres against clean P3 commit
+`b9764303f093405f7411464a21fc2d6f03f370ae`, matching remote main before changes.
+Baseline `composer check` and platform requirements passed (1,173 tests /
+4,445 assertions). P1–P3 source, fixtures, tests, dependency manifest/lockfile and
+CI configuration remain unchanged.
+
+| Check | Result |
+| --- | --- |
+| `composer check` | Passed on PHP 8.5.13 |
+| Strict Composer validation / optimized PSR-4 | Passed |
+| PHP syntax / PSR-12 | Passed: 35 PHP files, no warnings |
+| PHPUnit 12.5.52 | Passed: 2,365 tests, 5,745 assertions |
+| `composer check-platform-reqs` | Passed |
+| `git diff --check` | Passed |
+
+Eleven synthetic golden records cover six session kinds and five file kinds.
+Tests cover opaque/empty context preservation, context-free references, restore
+correlation, upload/reuse scenarios, non-cacheable uploads, exact expiry boundary,
+all scope/metadata correlation dimensions, decimal precision, invalid and extra
+fields, duplicate/deep/malformed JSON, byte limits, redacted debug output, blocked
+native message persistence and cross-parser P1–P4 rejection.
+
+Local execution used PHP 8.5.13. The existing push workflow runs PHP 8.3/8.4/8.5
+locked dependencies, PHP 8.3 lowest and PHP 8.5 latest; remote results are reported
+separately after publication. No tag or package release is part of P4. Actual
+Proxy/Client/Server integration, Redis sessions, MariaDB caching, authorization,
+file upload/delivery and lifecycle cleanup were not implemented or tested here.
+
 ## P3 — 2026-12-30
 
 Implemented on Andres against clean P2 commit
