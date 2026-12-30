@@ -1,0 +1,337 @@
+{
+  "steps": [
+    {
+      "parser": "control",
+      "record": {
+        "protocol_version": "1",
+        "kind": "request",
+        "instance_id": "instance-integration",
+        "operation": "register",
+        "id": "register-request",
+        "secret": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    },
+    {
+      "parser": "control",
+      "record": {
+        "protocol_version": "1",
+        "kind": "success",
+        "instance_id": "instance-integration",
+        "operation": "register",
+        "id": "register-success",
+        "reply_to": "register-request"
+      }
+    },
+    {
+      "parser": "control",
+      "record": {
+        "protocol_version": "1",
+        "kind": "request",
+        "instance_id": "instance-integration",
+        "operation": "authenticate",
+        "id": "authenticate-request",
+        "secret": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    },
+    {
+      "parser": "control",
+      "record": {
+        "protocol_version": "1",
+        "kind": "success",
+        "instance_id": "instance-integration",
+        "operation": "authenticate",
+        "id": "authenticate-success",
+        "reply_to": "authenticate-request"
+      }
+    },
+    {
+      "parser": "control",
+      "record": {
+        "protocol_version": "1",
+        "kind": "request",
+        "instance_id": "instance-integration",
+        "operation": "publish_pairing_code",
+        "id": "publish_pairing_code-request",
+        "bot_id": "123456789",
+        "pairing_code": "fixture_CODE",
+        "issued_at": 1800000000,
+        "expires_at": 1800000600
+      }
+    },
+    {
+      "parser": "control",
+      "record": {
+        "protocol_version": "1",
+        "kind": "success",
+        "instance_id": "instance-integration",
+        "operation": "publish_pairing_code",
+        "id": "publish_pairing_code-success",
+        "reply_to": "publish_pairing_code-request",
+        "bot_id": "123456789"
+      }
+    },
+    {
+      "parser": "control",
+      "record": {
+        "protocol_version": "1",
+        "kind": "request",
+        "instance_id": "instance-integration",
+        "operation": "request_pairing",
+        "id": "request_pairing-request",
+        "pairing_id": "pairing-fixture",
+        "bot_id": "123456789",
+        "user_id": "987654321",
+        "pairing_code": "fixture_CODE"
+      }
+    },
+    {
+      "parser": "control",
+      "record": {
+        "protocol_version": "1",
+        "kind": "success",
+        "instance_id": "instance-integration",
+        "operation": "request_pairing",
+        "id": "request_pairing-success",
+        "reply_to": "request_pairing-request",
+        "pairing_id": "pairing-fixture",
+        "bot_id": "123456789",
+        "user_id": "987654321"
+      }
+    },
+    {
+      "parser": "control",
+      "record": {
+        "protocol_version": "1",
+        "kind": "request",
+        "instance_id": "instance-integration",
+        "operation": "approve_pairing",
+        "id": "approve_pairing-request",
+        "pairing_id": "pairing-fixture",
+        "bot_id": "123456789",
+        "user_id": "987654321"
+      }
+    },
+    {
+      "parser": "control",
+      "record": {
+        "protocol_version": "1",
+        "kind": "success",
+        "instance_id": "instance-integration",
+        "operation": "approve_pairing",
+        "id": "approve_pairing-success",
+        "reply_to": "approve_pairing-request",
+        "pairing_id": "pairing-fixture",
+        "bot_id": "123456789",
+        "user_id": "987654321"
+      }
+    },
+    {
+      "parser": "delivery",
+      "record": {
+        "protocol_version": "1",
+        "kind": "request",
+        "id": "request-1",
+        "instance_id": "instance-integration",
+        "priority": "normal",
+        "telegram": {
+          "bot_id": "123456789",
+          "user_id": "987654321",
+          "chat_id": "-1001234567890",
+          "message_id": "42",
+          "message_thread_id": "7",
+          "update_id": "0",
+          "business_connection_id": "business-fixture"
+        },
+        "payload": "Synthetic opaque input"
+      }
+    },
+    {
+      "parser": "delivery",
+      "record": {
+        "protocol_version": "1",
+        "kind": "receipt",
+        "id": "delivered-1",
+        "instance_id": "instance-integration",
+        "priority": "normal",
+        "reply_to": "request-1",
+        "status": "delivered"
+      }
+    },
+    {
+      "parser": "delivery",
+      "record": {
+        "protocol_version": "1",
+        "kind": "progress",
+        "id": "progress-1",
+        "instance_id": "instance-integration",
+        "priority": "normal",
+        "reply_to": "request-1",
+        "telegram": {
+          "bot_id": "123456789",
+          "user_id": "987654321",
+          "chat_id": "-1001234567890",
+          "message_id": "42",
+          "message_thread_id": "7",
+          "update_id": "0",
+          "business_connection_id": "business-fixture"
+        },
+        "payload": "Synthetic opaque progress"
+      }
+    },
+    {
+      "parser": "delivery",
+      "record": {
+        "protocol_version": "1",
+        "kind": "response",
+        "id": "response-1",
+        "instance_id": "instance-integration",
+        "priority": "normal",
+        "reply_to": "request-1",
+        "telegram": {
+          "bot_id": "123456789",
+          "user_id": "987654321",
+          "chat_id": "-1001234567890",
+          "message_id": "42",
+          "message_thread_id": "7",
+          "update_id": "0",
+          "business_connection_id": "business-fixture"
+        },
+        "payload": "Synthetic opaque response"
+      }
+    },
+    {
+      "parser": "delivery",
+      "record": {
+        "protocol_version": "1",
+        "kind": "delete_original",
+        "id": "delete-1",
+        "instance_id": "instance-integration",
+        "priority": "normal",
+        "reply_to": "request-1",
+        "telegram": {
+          "bot_id": "123456789",
+          "user_id": "987654321",
+          "chat_id": "-1001234567890",
+          "message_id": "42",
+          "message_thread_id": "7",
+          "update_id": "0",
+          "business_connection_id": "business-fixture"
+        }
+      }
+    },
+    {
+      "parser": "session",
+      "record": {
+        "protocol_version": "1",
+        "kind": "context_replace",
+        "id": "context_replace",
+        "instance_id": "instance-integration",
+        "bot_id": "123456789",
+        "user_id": "987654321",
+        "session_id": "session-example",
+        "revision": "revision-example",
+        "context": "opaque synthetic context • {\"not\":\"decoded\"}"
+      }
+    },
+    {
+      "parser": "file",
+      "record": {
+        "protocol_version": "1",
+        "kind": "file_offer",
+        "id": "file_offer",
+        "instance_id": "instance-integration",
+        "scope": {
+          "bot_id": "123456789",
+          "user_id": "987654321",
+          "chat_id": "-1001234567890",
+          "authorization_scope": "opaque-example",
+          "authorization_version": "authorization-example"
+        },
+        "metadata": {
+          "format": "pdf",
+          "content_type": "application/pdf",
+          "content_length": "9007199254740993",
+          "etag": "\"synthetic-etag\"",
+          "cacheable": true,
+          "expires_at": 2000000000
+        }
+      }
+    },
+    {
+      "parser": "file",
+      "record": {
+        "protocol_version": "1",
+        "kind": "file_upload_required",
+        "id": "file_upload_required",
+        "instance_id": "instance-integration",
+        "scope": {
+          "bot_id": "123456789",
+          "user_id": "987654321",
+          "chat_id": "-1001234567890",
+          "authorization_scope": "opaque-example",
+          "authorization_version": "authorization-example"
+        },
+        "metadata": {
+          "format": "pdf",
+          "content_type": "application/pdf",
+          "content_length": "9007199254740993",
+          "etag": "\"synthetic-etag\"",
+          "cacheable": true,
+          "expires_at": 2000000000
+        },
+        "reply_to": "file_offer",
+        "reason": "missing"
+      }
+    },
+    {
+      "parser": "file",
+      "record": {
+        "protocol_version": "1",
+        "kind": "file_uploaded",
+        "id": "file_uploaded",
+        "instance_id": "instance-integration",
+        "scope": {
+          "bot_id": "123456789",
+          "user_id": "987654321",
+          "chat_id": "-1001234567890",
+          "authorization_scope": "opaque-example",
+          "authorization_version": "authorization-example"
+        },
+        "metadata": {
+          "format": "pdf",
+          "content_type": "application/pdf",
+          "content_length": "9007199254740993",
+          "etag": "\"synthetic-etag\"",
+          "cacheable": true,
+          "expires_at": 2000000000
+        },
+        "reply_to": "file_upload_required",
+        "file_id": "synthetic-telegram-file-id"
+      }
+    },
+    {
+      "parser": "file",
+      "record": {
+        "protocol_version": "1",
+        "kind": "file_invalidate",
+        "id": "file_invalidate",
+        "instance_id": "instance-integration",
+        "scope": {
+          "bot_id": "123456789",
+          "user_id": "987654321",
+          "chat_id": "-1001234567890",
+          "authorization_scope": "opaque-example",
+          "authorization_version": "authorization-example"
+        },
+        "metadata": {
+          "format": "pdf",
+          "content_type": "application/pdf",
+          "content_length": "9007199254740993",
+          "etag": "\"synthetic-etag\"",
+          "cacheable": true,
+          "expires_at": 2000000000
+        }
+      }
+    }
+  ]
+}

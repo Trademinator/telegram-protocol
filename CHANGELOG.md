@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — P5 / target 1.0.0 (2026-12-30)
+
+- Add cross-contract transcripts, historical serialization/byte-boundary checks
+  and malformed JSON regression coverage.
+- Block unsupported native PHP persistence of legacy envelopes; JSON wire APIs
+  and all P1–P4 wire formats remain unchanged.
+- Add 64 MiB runtime probes and Composer archive/runtime-only consumer validation
+  to every supported-PHP CI job.
+- Exclude vendor, caches and local artifacts from distribution archives; retain
+  the linked validation record.
+- Document adapter responsibilities and the separate release/publication gates.
+
 ## Unreleased — P4 (2026-12-30)
 
 - Add opaque session replacement, invalidation, clearing and restoration contracts

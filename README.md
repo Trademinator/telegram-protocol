@@ -3,7 +3,7 @@
 Public, MIT-licensed Composer package: `trademinator/telegram-protocol`.
 Intended repository: `Trademinator/telegram-protocol`.
 
-**P1–P4: transport, authentication, delivery, session and file contracts.** Implements wire protocol `1`, immutable
+**P1–P5: transport contracts and stabilization for the planned 1.0.0 release.** Implements wire protocol `1`, immutable
 validated envelopes, Telegram-native identifier context, opaque payloads,
 transport statuses/errors/priorities and protocol-only negotiation. Includes
 compatibility fixtures and negative validation tests. It does not run a Proxy.
@@ -25,6 +25,11 @@ P4 adds [opaque committed-session context contracts](docs/SESSION-V1.md) and
 Client-controlled cache eligibility/expiry, fresh-upload responses and invalidation.
 Session storage, online authorization and actual file transfer remain application work.
 
+P5 adds cross-contract integration fixtures, malformed-input regressions, bounded
+memory/payload probes and an isolated Composer distribution consumer check.
+See [integration guidance](docs/INTEGRATION.md) and the [release gate](docs/RELEASE.md).
+No release tag or Packagist publication is implied by this milestone.
+
 ## Requirements and checks
 
 PHP 8.3 or later within PHP 8.x and Composer 2. Development checks also need the
@@ -34,10 +39,14 @@ XML, XMLWriter and tokenizer). Production runtime dependencies: PHP only.
 ```sh
 composer install
 composer check
+composer dist:check
 ```
 
 `composer check` validates the manifest/lockfile, checks PSR-4 mappings, lints PHP,
-checks PSR-12 and runs PHPUnit. `composer cs:fix` applies formatting fixes.
+checks PSR-12, runs PHPUnit and tests payload boundaries under a 64 MiB memory cap.
+`composer dist:check` builds an archive, installs it in a temporary runtime-only
+consumer and repeats compatibility and memory checks without development autoload.
+Run development checks from a Git checkout; archives exclude tests/tools. `composer cs:fix` applies formatting fixes.
 The committed lockfile records the development tools tested for this baseline.
 Composer resolves dependencies against PHP 8.3; CI also executes on real PHP
 8.3, 8.4 and 8.5. Lowest/latest dependency jobs check the declared ranges.

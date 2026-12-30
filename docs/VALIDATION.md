@@ -1,5 +1,42 @@
 # Validation records
 
+## P5 — 2026-12-30
+
+Implemented on Andres against clean P4 commit
+`8b6b468f498c796224f588d3ae9f3e6f98d43a1b`. The unchanged baseline passed
+2,365 tests / 5,745 assertions before edits; modified preimages were checked.
+
+| Check | Result |
+| --- | --- |
+| `composer check` on PHP 8.5.13 | Passed |
+| Strict manifest/lock validation, optimized PSR-4, syntax, PSR-12 | Passed; 39 PHP files, no style warnings |
+| PHPUnit 12.5.52 | Passed: 2,518 tests / 6,512 assertions |
+| Runtime boundary probe under 64 MiB cap | Passed; peak 15.0 MiB |
+| `composer dist:check` | Passed: Composer TAR plus isolated non-symlinked consumer |
+| Runtime-only consumer | Passed: all 59 historical records and negotiation; no development autoload |
+| Installed consumer dependencies | Only `trademinator/telegram-protocol`; zero third-party runtime packages |
+| Consumer boundary probe under 64 MiB cap | Passed; peak 15.0 MiB |
+| `composer check-platform-reqs` / `git diff --check` | Passed |
+| Historical P1–P4 fixtures / dependency lockfile | Unchanged |
+
+P5 adds three cross-contract transcripts, a six-parser malformed JSON corpus,
+stable serialization/escaping/member-order checks and precise encoded byte limits.
+Payload probes include escape expansion, repeated decoding/release and broad
+objects. The memory numbers describe standalone probes, not live Proxy capacity.
+
+Two stabilization fixes were verified: legacy envelopes now reject unsupported
+native PHP persistence, and archive exports exclude vendor/caches/local artifacts.
+Distribution validation also retains the linked validation document in the archive.
+Protocol-1 JSON and existing parsing APIs remain unchanged.
+
+Local execution used PHP 8.5.13. The updated CI runs full checks and distribution
+validation on real PHP 8.3/8.4/8.5 locked, PHP 8.3 lowest and PHP 8.5 latest.
+Results for the pushed candidate are reported separately; this record does not
+claim local execution of PHP 8.3/8.4. No tag or Packagist publication was performed.
+Live Proxy T5–T7 integration, Client M6.3D and Server implementation remain separate.
+See [RELEASE.md](RELEASE.md) for the stable 1.0.0 release gates.
+
+
 ## P4 — 2026-12-30
 
 Implemented on Andres against clean P3 commit

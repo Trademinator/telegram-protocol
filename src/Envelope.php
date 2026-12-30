@@ -150,4 +150,15 @@ final readonly class Envelope implements \JsonSerializable
             'payload' => '[redacted]',
         ];
     }
+
+    /** JSON is for immediate wire delivery; native persistence is never supported. */
+    public function __serialize(): array
+    {
+        throw new \LogicException('Envelopes cannot be persisted');
+    }
+
+    public function __unserialize(#[\SensitiveParameter] array $data): void
+    {
+        throw new \LogicException('Envelopes cannot be restored');
+    }
 }

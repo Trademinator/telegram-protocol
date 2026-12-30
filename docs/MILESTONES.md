@@ -77,6 +77,26 @@ Planning order: P3 → P4 alongside Proxy T5 session integration and T6/T7
 routing/file caching → P5 stabilization. Package completion does not claim
 those Proxy milestones or live integration are complete.
 
+## P5 — Protocol stabilization (implemented; release publication gated)
+
+- Cross-contract synthetic transcripts for registration/pairing, immediate
+  delivery, context restoration, fresh upload/reuse and timeout/late output.
+- All historical P1–P4 golden records retained; malformed JSON, byte boundaries,
+  serialization stability and wrong-instance correlation regressions.
+- Native persistence blocked for legacy envelopes as well as companion messages.
+- Runtime-only memory probes and Composer archive/consumer validation in every
+  PHP 8.3/8.4/8.5 locked/lowest/latest CI job.
+- Integration responsibilities, compatibility review and release checklist.
+
+Acceptance: `composer check`, `composer dist:check`, actual supported-PHP CI,
+updated validation record and no third-party runtime dependencies. Target package
+release: **1.0.0**, wire protocol **1**. Tagging/Packagist publication are separate
+release actions; Packagist requires authorization. See [RELEASE.md](RELEASE.md).
+
+These are standalone contract checks. Live Proxy T5–T7 integration remains an
+application acceptance gate; P5 does not assert it has been completed or implement
+T8 resource protection. Return to Client M6.3D only after the required Proxy work.
+
 ## Integration sequence
 
 Build the shared package and private Telegram Proxy in their respective projects.

@@ -167,7 +167,7 @@ The duplicate-key scan skips string contents, including the opaque payload.
 
 Exceptions expose only fixed error codes and do not chain parser exceptions.
 Raw input parameters use PHP `SensitiveParameter`; envelope debug output redacts
-payloads. Serialization deliberately returns the wire content, so never log or
+payloads. Explicit JSON serialization returns the wire content, so never log or
 persist envelopes, payloads, traces containing object state, or serialized DTOs.
 These safeguards do not make arbitrary application logging safe.
 
@@ -219,3 +219,11 @@ progress, late responses, original deletion and the complete delivery workflow.
 It does not add fields, types, statuses or errors to P1 `Envelope`. Existing
 P1 wire fixtures remain valid and unchanged; adapters explicitly select the P3
 format rather than treating a protocol-1 negotiation as proof of P3 integration.
+
+### P5 native persistence guard
+
+`Envelope` now rejects PHP `serialize()` and `unserialize()`, matching the
+companion message objects. Only explicit `toJson()` / `fromJson()` exports are
+supported for immediate wire delivery. This enforces the existing no-persistence
+requirement; it does not change protocol-1 JSON. Integrations that attempted native
+DTO persistence must remove it, not replace it with stored JSON payloads.

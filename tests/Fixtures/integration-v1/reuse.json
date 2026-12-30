@@ -1,0 +1,144 @@
+{
+  "steps": [
+    {
+      "parser": "control",
+      "record": {
+        "protocol_version": "1",
+        "kind": "request",
+        "instance_id": "instance-integration",
+        "operation": "authenticate",
+        "id": "authenticate-request",
+        "secret": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    },
+    {
+      "parser": "control",
+      "record": {
+        "protocol_version": "1",
+        "kind": "success",
+        "instance_id": "instance-integration",
+        "operation": "authenticate",
+        "id": "authenticate-success",
+        "reply_to": "authenticate-request"
+      }
+    },
+    {
+      "parser": "session",
+      "record": {
+        "protocol_version": "1",
+        "kind": "context_restore_request",
+        "id": "context_restore_request",
+        "instance_id": "instance-integration",
+        "bot_id": "123456789",
+        "user_id": "987654321",
+        "session_id": "session-example"
+      }
+    },
+    {
+      "parser": "session",
+      "record": {
+        "protocol_version": "1",
+        "kind": "context_restored",
+        "id": "context_restored",
+        "instance_id": "instance-integration",
+        "bot_id": "123456789",
+        "user_id": "987654321",
+        "session_id": "session-example",
+        "reply_to": "context_restore_request",
+        "revision": "revision-example",
+        "context": "opaque synthetic context • {\"not\":\"decoded\"}"
+      }
+    },
+    {
+      "parser": "delivery",
+      "record": {
+        "protocol_version": "1",
+        "kind": "request",
+        "id": "request-1",
+        "instance_id": "instance-integration",
+        "priority": "normal",
+        "telegram": {
+          "bot_id": "123456789",
+          "user_id": "987654321",
+          "chat_id": "-1001234567890",
+          "message_id": "42",
+          "message_thread_id": "7",
+          "update_id": "0",
+          "business_connection_id": "business-fixture"
+        },
+        "payload": "Synthetic opaque input"
+      }
+    },
+    {
+      "parser": "delivery",
+      "record": {
+        "protocol_version": "1",
+        "kind": "response",
+        "id": "response-1",
+        "instance_id": "instance-integration",
+        "priority": "normal",
+        "reply_to": "request-1",
+        "telegram": {
+          "bot_id": "123456789",
+          "user_id": "987654321",
+          "chat_id": "-1001234567890",
+          "message_id": "42",
+          "message_thread_id": "7",
+          "update_id": "0",
+          "business_connection_id": "business-fixture"
+        },
+        "payload": "Synthetic opaque response"
+      }
+    },
+    {
+      "parser": "file",
+      "record": {
+        "protocol_version": "1",
+        "kind": "file_offer",
+        "id": "file_offer",
+        "instance_id": "instance-integration",
+        "scope": {
+          "bot_id": "123456789",
+          "user_id": "987654321",
+          "chat_id": "-1001234567890",
+          "authorization_scope": "opaque-example",
+          "authorization_version": "authorization-example"
+        },
+        "metadata": {
+          "format": "pdf",
+          "content_type": "application/pdf",
+          "content_length": "9007199254740993",
+          "etag": "\"synthetic-etag\"",
+          "cacheable": true,
+          "expires_at": 2000000000
+        }
+      }
+    },
+    {
+      "parser": "file",
+      "record": {
+        "protocol_version": "1",
+        "kind": "file_reuse",
+        "id": "file_reuse",
+        "instance_id": "instance-integration",
+        "scope": {
+          "bot_id": "123456789",
+          "user_id": "987654321",
+          "chat_id": "-1001234567890",
+          "authorization_scope": "opaque-example",
+          "authorization_version": "authorization-example"
+        },
+        "metadata": {
+          "format": "pdf",
+          "content_type": "application/pdf",
+          "content_length": "9007199254740993",
+          "etag": "\"synthetic-etag\"",
+          "cacheable": true,
+          "expires_at": 2000000000
+        },
+        "reply_to": "file_offer",
+        "file_id": "synthetic-telegram-file-id"
+      }
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "steps": [
+    {
+      "parser": "control",
+      "record": {
+        "protocol_version": "1",
+        "kind": "request",
+        "instance_id": "instance-integration",
+        "operation": "authenticate",
+        "id": "authenticate-request",
+        "secret": "0101010101010101010101010101010101010101010101010101010101010101"
+      }
+    },
+    {
+      "parser": "control",
+      "record": {
+        "protocol_version": "1",
+        "kind": "success",
+        "instance_id": "instance-integration",
+        "operation": "authenticate",
+        "id": "authenticate-success",
+        "reply_to": "authenticate-request"
+      }
+    },
+    {
+      "parser": "delivery",
+      "record": {
+        "protocol_version": "1",
+        "kind": "request",
+        "id": "request-1",
+        "instance_id": "instance-integration",
+        "priority": "normal",
+        "telegram": {
+          "bot_id": "123456789",
+          "user_id": "987654321",
+          "chat_id": "-1001234567890",
+          "message_id": "42",
+          "message_thread_id": "7",
+          "update_id": "0",
+          "business_connection_id": "business-fixture"
+        },
+        "payload": "Synthetic opaque input"
+      }
+    },
+    {
+      "parser": "delivery",
+      "record": {
+        "protocol_version": "1",
+        "kind": "receipt",
+        "id": "delivery_timeout-1",
+        "instance_id": "instance-integration",
+        "priority": "normal",
+        "reply_to": "request-1",
+        "status": "failed",
+        "error": "delivery_timeout"
+      }
+    },
+    {
+      "parser": "delivery",
+      "record": {
+        "protocol_version": "1",
+        "kind": "late_response",
+        "id": "late_response-1",
+        "instance_id": "instance-integration",
+        "priority": "normal",
+        "reply_to": "request-1",
+        "telegram": {
+          "bot_id": "123456789",
+          "user_id": "987654321",
+          "chat_id": "-1001234567890",
+          "message_id": "42",
+          "message_thread_id": "7",
+          "update_id": "0",
+          "business_connection_id": "business-fixture"
+        },
+        "payload": "Synthetic opaque late_response"
+      }
+    },
+    {
+      "parser": "session",
+      "record": {
+        "protocol_version": "1",
+        "kind": "context_restore_request",
+        "id": "context_restore_request",
+        "instance_id": "instance-integration",
+        "bot_id": "123456789",
+        "user_id": "987654321",
+        "session_id": "session-example"
+      }
+    },
+    {
+      "parser": "session",
+      "record": {
+        "protocol_version": "1",
+        "kind": "context_unavailable",
+        "id": "context_unavailable",
+        "instance_id": "instance-integration",
+        "bot_id": "123456789",
+        "user_id": "987654321",
+        "session_id": "session-example",
+        "reply_to": "context_restore_request"
+      }
+    },
+    {
+      "parser": "delivery",
+      "record": {
+        "protocol_version": "1",
+        "kind": "notification",
+        "id": "notification-1",
+        "instance_id": "instance-integration",
+        "priority": "normal",
+        "telegram": {
+          "bot_id": "123456789",
+          "chat_id": "-1001234567890"
+        },
+        "payload": "Synthetic one-way notification 🔔"
+      }
+    }
+  ]
+}

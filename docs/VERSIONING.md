@@ -63,3 +63,15 @@ formats. P1–P3 code and fixtures remain intact. Explicit route/phase integrati
 selects these parsers; protocol-1 negotiation alone does not establish a pre-P4
 consumer's support. No feature negotiation, fallback parser or retirement is
 introduced. Contract tests exercise all old/new parser boundaries.
+
+## P5 stabilization review
+
+No wire fields, kinds, versions, error vocabulary, negotiation rules or runtime
+dependencies change. Historical P1–P4 fixture bytes remain intact. Legacy
+`Envelope` native PHP persistence now throws `LogicException`, enforcing the
+existing prohibition; this is an intentional PHP API hardening change, not a new
+wire version. All explicit JSON construction/export APIs remain supported.
+
+The release target is package 1.0.0 with wire protocol 1. A green contract matrix
+is evidence of package interoperability only, not live Proxy/Client deployment.
+See [RELEASE.md](RELEASE.md) for the publication and integration gates.

@@ -48,3 +48,5 @@ jobs:
         run: composer check-platform-reqs
       - name: Validate, lint and test
         run: composer check
+      - name: Verify Composer archive and runtime-only consumer
+        run: composer dist:check
