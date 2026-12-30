@@ -1,0 +1,8 @@
+* text=auto eol=lf
+/.github export-ignore
+/tests export-ignore
+/tools export-ignore
+/phpunit.xml.dist export-ignore
+/.phpcs.xml.dist export-ignore
+/AGENTS.md export-ignore
+/docs/VALIDATION.md export-ignore

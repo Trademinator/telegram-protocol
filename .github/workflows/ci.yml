@@ -1,0 +1,50 @@
+name: Package checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: PHP ${{ matrix.php }} / ${{ matrix.dependencies }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.3'
+            dependencies: locked
+          - php: '8.4'
+            dependencies: locked
+          - php: '8.5'
+            dependencies: locked
+          - php: '8.3'
+            dependencies: lowest
+          - php: '8.5'
+            dependencies: latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, mbstring, xml, xmlwriter, tokenizer
+          coverage: none
+          tools: composer:v2
+      - name: Install locked dependencies
+        if: matrix.dependencies == 'locked'
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Resolve lowest supported dependencies
+        if: matrix.dependencies == 'lowest'
+        run: composer update --prefer-lowest --prefer-stable --no-interaction --prefer-dist --no-progress
+      - name: Resolve latest compatible dependencies
+        if: matrix.dependencies == 'latest'
+        run: composer update --no-interaction --prefer-dist --no-progress
+      - name: Verify actual PHP platform
+        run: composer check-platform-reqs
+      - name: Validate, lint and test
+        run: composer check

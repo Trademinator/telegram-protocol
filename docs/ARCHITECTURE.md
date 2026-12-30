@@ -1,0 +1,55 @@
+# Architecture
+
+## Package boundary
+
+This package supplies shared transport contracts for the Client and Proxy.
+Runtime code uses PHP only. It does not boot Laravel, open sockets, contact
+Telegram, manage Redis sessions, persist records or execute commands.
+
+P0 defines the repository. P1 will introduce transport versions, message types,
+statuses, errors, priorities, envelopes, validators and compatibility tests.
+Transport metadata can be validated; payload contents remain opaque.
+
+## Application ownership
+
+The private Proxy application is planned for Laravel 13 / PHP 8.5 with a
+ReactPHP daemon, `irazasyed/telegram-bot-sdk` and `okayinc/stateless-session`.
+These are application choices, not package dependencies. The Proxy uses HTTPS
+and WebSockets. HTTP/3 and multiple WebSocket workers are deferred. A Unix
+socket is preferred for internal communication on one host, with internal TCP
+as an alternative.
+
+The Client daemon remains authoritative for permissions, TOTP, command meaning,
+exchange access, fresh market rules, allocations, reconciliation and execution.
+Telegram is an optional frontend. Its absence must not stop the Client.
+Capabilities follow Telegram ⊂ WebUI ⊂ Text UI. The shared package cannot grant
+capabilities or bypass daemon checks.
+
+## Delivery and storage
+
+The Proxy attempts immediate delivery to the connected Client or returns an
+explicit error. It cannot retain commands or payloads for later delivery, retry
+them automatically, replay them, or serve an offline snapshot. Connection
+re-establishment is distinct from message retry: reconnecting must not resend
+previous command payloads.
+
+MariaDB owns registrations and permitted message/file references. Redis owns
+transient session state. Neither is a command backlog. Remembered context is
+metadata, not cached output or command text. Client-committed context is the
+recovery authority. Sessions last 30 days; paired registrations are indefinite.
+Sensitive data stays out of persistent storage and logs.
+
+## Announcements are a separate path
+
+The Server owns one-way announcements. Each Client retrieves them from the
+Server, including when reconnecting, then displays them through its frontends.
+This Server retrieval is not a Proxy offline-delivery queue. The announcement
+body remains opaque to the Proxy. Severity can guide frontend presentation;
+announcements cannot execute trades or change daemon policy.
+
+## P0 boundary
+
+No production protocol objects or credentials exist in this milestone. Empty
+`src/` avoids claiming an API before the P1 contract is defined. The initial
+tests exercise package installation/autoloading and protect the dependency,
+PHP and license boundaries. They do not claim end-to-end transport coverage.

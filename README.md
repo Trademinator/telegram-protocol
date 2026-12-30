@@ -1,0 +1,54 @@
+# Trademinator Telegram Protocol
+
+Public, MIT-licensed Composer package: `trademinator/telegram-protocol`.
+Intended repository: `Trademinator/telegram-protocol`.
+
+**P0: repository foundation.** This archive provides package configuration,
+PSR-4 autoloading, coding standards, initial tests, CI and permanent architecture
+requirements. It does not yet implement a wire protocol or a running Proxy.
+`src/` is intentionally empty until P1. No usable protocol version is advertised.
+
+## Requirements and checks
+
+PHP 8.3 or later within PHP 8.x and Composer 2. Development checks also need the
+extensions required by PHPUnit and PHP_CodeSniffer (including DOM, mbstring,
+XML, XMLWriter and tokenizer). Production runtime dependencies: PHP only.
+
+```sh
+composer install
+composer check
+```
+
+`composer check` validates the manifest/lockfile, checks PSR-4 mappings, lints PHP,
+checks PSR-12 and runs PHPUnit. `composer cs:fix` applies formatting fixes.
+The committed lockfile records the development tools tested for this baseline.
+Composer resolves dependencies against PHP 8.3; CI also executes on real PHP
+8.3, 8.4 and 8.5. Lowest/latest dependency jobs check the declared ranges.
+
+## Ownership boundaries
+
+| Repository | Responsibility |
+| --- | --- |
+| `Trademinator/telegram-protocol` | Framework-free transport contracts and compatibility tests |
+| `Trademinator/telegram-proxy` | Private Proxy application, Telegram SDK, transport, sessions and administration |
+| Trademinator Client | Command interpretation, permissions, TOTP, trading policies and frontend integration |
+| Trademinator Server | Server features and announcement authoring/retrieval |
+
+Package and Proxy releases are independent. Laravel, ReactPHP, Redis,
+StatelessSession and Telegram SDK dependencies belong in the Proxy application,
+not in this package. Client and Server development stays in their repositories.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Permanent requirements and TP1–TP19 index](docs/REQUIREMENTS.md)
+- [Protocol versioning policy](docs/VERSIONING.md)
+- [P0 acceptance and next step](docs/MILESTONES.md)
+- [Upload this foundation to GitHub](docs/GITHUB-IMPORT.md)
+- [Validation results](docs/VALIDATION.md)
+- [Contributing](CONTRIBUTING.md)
+
+## License
+
+[MIT](LICENSE). This license covers this package, not the separate proprietary
+Proxy application or its dependencies.

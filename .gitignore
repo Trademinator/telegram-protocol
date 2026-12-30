@@ -1,0 +1,13 @@
+/vendor/
+/.phpunit.cache/
+/.phpcs-cache
+/coverage/
+/.idea/
+/.vscode/
+.DS_Store
+.env
+.env.*
+!.env.example
+*.log
+*.pem
+*.key

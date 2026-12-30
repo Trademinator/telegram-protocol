@@ -1,0 +1,45 @@
+{
+    "name": "trademinator/telegram-protocol",
+    "description": "Framework-independent transport contracts for Trademinator Telegram integration.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3"
+    },
+    "require-dev": {
+        "composer/semver": "^3.4",
+        "phpunit/phpunit": "^12.5",
+        "squizlabs/php_codesniffer": "^4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Trademinator\\TelegramProtocol\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Trademinator\\TelegramProtocol\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": false,
+        "platform": {
+            "php": "8.3.0"
+        },
+        "preferred-install": "dist",
+        "sort-packages": true
+    },
+    "scripts": {
+        "lint": "@php tools/lint.php",
+        "cs": "phpcs",
+        "cs:fix": "phpcbf",
+        "test": "phpunit",
+        "check": [
+            "@composer validate --strict",
+            "@composer dump-autoload --optimize --strict-psr",
+            "@lint",
+            "@cs",
+            "@test"
+        ]
+    }
+}
