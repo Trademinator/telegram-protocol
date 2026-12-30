@@ -7,6 +7,8 @@ namespace Trademinator\TelegramProtocol;
 /** Bootstrap offer; protocol versions only, never feature permissions. */
 final readonly class HandshakeOffer implements \JsonSerializable
 {
+    use RejectsNativeRestore;
+
     /** @param list<string> $protocolVersions */
     private function __construct(public array $protocolVersions, public ?string $clientVersion)
     {

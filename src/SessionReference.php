@@ -7,6 +7,8 @@ namespace Trademinator\TelegramProtocol;
 /** Context-free correlation metadata; a session ID is never proof of identity. */
 final readonly class SessionReference
 {
+    use RejectsNativeRestore;
+
     private function __construct(
         public ProtocolVersion $protocolVersion,
         public SessionKind $kind,
@@ -15,6 +17,7 @@ final readonly class SessionReference
         public string $botId,
         public string $userId,
         public string $sessionId,
+        public ?string $revision,
     ) {
     }
 
@@ -28,6 +31,7 @@ final readonly class SessionReference
             $message->botId,
             $message->userId,
             $message->sessionId,
+            $message->revision,
         );
     }
 }

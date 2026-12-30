@@ -1,7 +1,7 @@
 # Trademinator Telegram Protocol
 
 Public, MIT-licensed Composer package: `trademinator/telegram-protocol`.
-Intended repository: `Trademinator/telegram-protocol`.
+[Source repository](https://github.com/Trademinator/telegram-protocol).
 
 **P1–P5: transport contracts and stabilization for the planned 1.0.0 release.** Implements wire protocol `1`, immutable
 validated envelopes, Telegram-native identifier context, opaque payloads,
@@ -30,6 +30,10 @@ memory/payload probes and an isolated Composer distribution consumer check.
 See [integration guidance](docs/INTEGRATION.md) and the [release gate](docs/RELEASE.md).
 No release tag or Packagist publication is implied by this milestone.
 
+For live connections, use [the post-login decoder](docs/INTEGRATION.md) and
+review [the migration notes](docs/VERSIONING.md). The standalone parsers
+also support historical fixtures. Use `toJson()` to transmit records.
+
 ## Requirements and checks
 
 PHP 8.3 or later within PHP 8.x and Composer 2. Development checks also need the
@@ -56,7 +60,7 @@ Composer resolves dependencies against PHP 8.3; CI also executes on real PHP
 | Repository | Responsibility |
 | --- | --- |
 | `Trademinator/telegram-protocol` | Framework-free transport contracts and compatibility tests |
-| `Trademinator/telegram-proxy` | Private Proxy application, Telegram SDK, transport, sessions and administration |
+| `Trademinator/telegram-proxy` | Proprietary Proxy with public source, Telegram SDK, transport, sessions and administration |
 | Trademinator Client | Command interpretation, permissions, TOTP, trading policies and frontend integration |
 | Trademinator Server | Server features and announcement authoring/retrieval |
 
@@ -70,7 +74,7 @@ not in this package. Client and Server development stays in their repositories.
 - [Permanent requirements and TP1–TP19 index](docs/REQUIREMENTS.md)
 - [Protocol versioning policy](docs/VERSIONING.md)
 - [Package milestones](docs/MILESTONES.md)
-- [Upload this foundation to GitHub](docs/GITHUB-IMPORT.md)
+- [Release checks and publication](docs/RELEASE.md)
 - [Validation results](docs/VALIDATION.md)
 - [Contributing](CONTRIBUTING.md)
 

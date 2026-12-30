@@ -7,6 +7,8 @@ namespace Trademinator\TelegramProtocol;
 /** File-reference isolation dimensions; opaque scope/version never grant authorization. */
 final readonly class FileScope implements \JsonSerializable
 {
+    use RejectsNativeRestore;
+
     private function __construct(
         public string $botId,
         public string $userId,
@@ -37,7 +39,7 @@ final readonly class FileScope implements \JsonSerializable
     }
 
     /** @return array<string, string> */
-    public function jsonSerialize(): array
+    public function toWireArray(): array
     {
         return [
             'bot_id' => $this->botId,
@@ -46,6 +48,12 @@ final readonly class FileScope implements \JsonSerializable
             'authorization_scope' => $this->authorizationScope,
             'authorization_version' => $this->authorizationVersion,
         ];
+    }
+
+    /** Implicit JSON encoding must never expose reference metadata. @return array<string, string> */
+    public function jsonSerialize(): array
+    {
+        return $this->__debugInfo();
     }
 
     /** @return array<string, string> */

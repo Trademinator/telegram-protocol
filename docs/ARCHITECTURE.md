@@ -12,7 +12,7 @@ Transport metadata can be validated; payload contents remain opaque.
 
 ## Application ownership
 
-The private Proxy application is planned for Laravel 13 / PHP 8.5 with a
+The proprietary Proxy has public source and uses Laravel 13 / PHP 8.5 with a
 ReactPHP daemon, `irazasyed/telegram-bot-sdk` and `okayinc/stateless-session`.
 These are application choices, not package dependencies. The Proxy uses HTTPS
 and WebSockets. HTTP/3 and multiple WebSocket workers are deferred. A Unix

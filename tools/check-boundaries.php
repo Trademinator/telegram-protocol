@@ -85,6 +85,20 @@ unset($members);
 $fail(fn () => Envelope::fromJson($wide), ErrorCode::InvalidEnvelope);
 $fail(fn () => Envelope::fromJson(substr($wide, 0, -1) . ',"k0":1}'), ErrorCode::InvalidEnvelope);
 unset($wide);
+// Bound many small sibling values before PHP allocates the decoded object tree.
+foreach (['{"v":0}', '0'] as $item) {
+    $count = intdiv(Json::DEFAULT_MAX_BYTES - 12, strlen($item) + 1);
+    $json = '{"items":[' . str_repeat($item . ',', $count - 1) . $item . ']}';
+    $fail(fn () => Json::decode($json), ErrorCode::InvalidEnvelope);
+    unset($json);
+}
+// Raw Unicode line separators in an opaque body must round-trip within the same byte budget.
+$input = json_decode(file_get_contents($fixtures . '/delivery-v1/request.json'), true, 32, JSON_THROW_ON_ERROR);
+$input['payload'] = str_repeat("\u{2028}\u{2029}", 150000);
+$wire = json_encode($input, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_LINE_TERMINATORS | JSON_THROW_ON_ERROR);
+if (DeliveryMessage::fromJson($wire)->toJson(strlen($wire)) !== $wire) {
+    throw new RuntimeException('Unicode separator expansion');
+}
 printf(
     "Payload/memory boundaries passed on PHP %s; peak %.1f MiB.\n",
     PHP_VERSION,

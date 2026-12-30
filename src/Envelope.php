@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Trademinator\TelegramProtocol;
 
 /** Immutable validated envelope. Payload is an opaque UTF-8 string. */
-final readonly class Envelope implements \JsonSerializable
+final readonly class Envelope
 {
     private function __construct(
         public ProtocolVersion $protocolVersion,
@@ -24,17 +24,10 @@ final readonly class Envelope implements \JsonSerializable
     /** @param array<string, mixed> $data */
     public static function fromArray(#[\SensitiveParameter] array $data): self
     {
+        $version = CompanionWire::version($data['protocol_version'] ?? null);
         Wire::keys($data, ['protocol_version', 'type', 'id', 'instance_id', 'priority'], [
             'reply_to', 'telegram', 'payload', 'status', 'error',
         ]);
-        $versionValue = $data['protocol_version'];
-        if (!is_string($versionValue) || preg_match('/\A[1-9][0-9]{0,8}\z/D', $versionValue) !== 1) {
-            throw new ProtocolException(ErrorCode::InvalidEnvelope);
-        }
-        $version = ProtocolVersion::tryFrom($versionValue);
-        if ($version === null) {
-            throw new ProtocolException(ErrorCode::UnsupportedProtocol);
-        }
         $type = is_string($data['type']) ? MessageType::tryFrom($data['type']) : null;
         $priority = is_string($data['priority']) ? Priority::tryFrom($data['priority']) : null;
         if ($type === null || $priority === null || !Wire::token($data['id']) || !Wire::token($data['instance_id'])) {

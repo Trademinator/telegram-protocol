@@ -30,7 +30,7 @@ final class Wire
     public static function text(#[\SensitiveParameter] mixed $value, int $max): bool
     {
         return is_string($value) && $value !== '' && strlen($value) <= $max
-            && preg_match('//u', $value) === 1 && preg_match('/[\x00-\x1f\x7f]/', $value) === 0;
+            && preg_match('/[\p{Cc}\p{Zl}\p{Zp}\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', $value) === 0;
     }
 
     /** Canonical decimal strings; never cast identifiers through integer or float. */

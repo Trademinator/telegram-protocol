@@ -1,8 +1,24 @@
 # Validation records
 
+## Protocol audit follow-up — 2026-12-30
+
+The supplied three-file fix applied to P5 passed 2,518 tests with 6,512
+assertions. With live dispatch, privacy, timing and companion outcome checks,
+PHP 8.5.13 passed 2,578 tests with 7,014 assertions. Both the source and
+runtime-only consumer passed the expanded 64 MiB probes with 8 MiB peak
+in the local run. All 59 historical fixtures and negotiation still pass.
+These measurements describe standalone probes. They do not measure network
+latency or a running event loop.
+
+The Proxy's installed Monolog line, JSON and normalization formatters were
+checked on seven synthetic records. None emitted the protected test values
+after the change. Explicit transport exports and arbitrary object inspection
+remain sensitive. Live Telegram, Client authorization and file transfer
+require separate application validation.
+
 ## P5 — 2026-12-30
 
-Implemented on Andres against clean P4 commit
+Implemented against clean P4 commit
 `8b6b468f498c796224f588d3ae9f3e6f98d43a1b`. The unchanged baseline passed
 2,365 tests / 5,745 assertions before edits; modified preimages were checked.
 
@@ -39,7 +55,7 @@ See [RELEASE.md](RELEASE.md) for the stable 1.0.0 release gates.
 
 ## P4 — 2026-12-30
 
-Implemented on Andres against clean P3 commit
+Implemented against clean P3 commit
 `b9764303f093405f7411464a21fc2d6f03f370ae`, matching remote main before changes.
 Baseline `composer check` and platform requirements passed (1,173 tests /
 4,445 assertions). P1–P3 source, fixtures, tests, dependency manifest/lockfile and
@@ -69,7 +85,7 @@ file upload/delivery and lifecycle cleanup were not implemented or tested here.
 
 ## P3 — 2026-12-30
 
-Implemented on Andres against clean P2 commit
+Implemented against clean P2 commit
 `3ccd45ed031758421269dc63d4d87974d3ec0d69`, matching `origin/main` before changes.
 The unchanged P2 baseline passed 773 tests / 2,264 assertions. P2's GitHub push
 workflow `52783877149` was also verified successful before the P3 handoff.
@@ -99,8 +115,7 @@ Telegram delivery, deployment, queues, timers or storage was added or tested.
 
 ## P2 — 2026-12-30
 
-Applied to `/home/dieu/Projects/trademinator/telegram-protocol` on Andres against
-clean P1 commit `75cbe365aca2eddf28f1ef686ae24bdd18d04756`. Every modified file's
+Applied against clean P1 commit `75cbe365aca2eddf28f1ef686ae24bdd18d04756`. Every modified file's
 preimage was verified before writing; new paths were checked for conflicts.
 The P1 baseline passed 128 tests / 273 assertions before P2 was applied.
 
@@ -125,14 +140,14 @@ ten-minute intervals/overflow, size bounds, correlation, redaction and blocked
 native serialization. Successful parsing does not prove application authorization
 or state changes: no real credentials, Telegram requests or live services are used.
 
-Actual PHP 8.3/8.4 execution and lowest/latest dependency resolution were not run
-for P2. The existing GitHub Actions matrix covers these when pushed. P2 has not
-been pushed, tagged or published in this implementation step; no remote CI result
-is claimed. No Client, Server or Proxy application implementation was changed.
+Local P2 checks used PHP 8.5.13. P2 was subsequently pushed as
+`3ccd45ed031758421269dc63d4d87974d3ec0d69`. The P3 record above includes
+verification of that GitHub Actions run. No Client, Server or Proxy application
+implementation changed in P2.
 
 ## P1 validation
 
-Performed on 2026-12-30 in an isolated temporary directory on Alma.
+Performed on 2026-12-30 in an isolated temporary directory.
 P0 source was verified byte for byte against every GitHub blob at commit
 `fe5a283e0addbd23ce5a8f8507d916a5d4769d45` before changes.
 
@@ -153,8 +168,8 @@ P0 source was verified byte for byte against every GitHub blob at commit
 Execution runtime: PHP 8.5.14. PHPUnit: 12.5.52. PHP_CodeSniffer: 4.0.4.
 Dependency resolution still targets PHP 8.3.0 using the existing Composer platform
 setting. Real PHP 8.3/8.4 execution and lowest/latest dependency resolution were
-not performed for P1. The included GitHub Actions matrix covers those checks
-when this change is pushed; remote CI for P1 is not claimed here.
+not performed locally for P1. The GitHub Actions matrix covers those checks.
+This historical record reports local results only.
 
 Coverage includes golden fixtures for all six message types and both delivery
 outcomes; malformed/missing/unknown fields; identifier scope, negative chats,
@@ -168,6 +183,5 @@ Server implementation were changed. The package has no network/storage/retry
 implementation. Live integration and authenticated connection/routing enforcement
 remain later application work.
 
-The distribution includes all repository dotfiles and test fixtures, and excludes
-Git history, vendor dependencies, caches and temporary tooling. The P0-to-P1 patch
-is against the verified baseline above. No release was tagged or published.
+The original P1 handoff archive included dotfiles and test fixtures. See
+[the current release checks](RELEASE.md) for Composer archive contents.

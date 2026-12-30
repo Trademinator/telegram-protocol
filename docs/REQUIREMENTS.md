@@ -8,7 +8,7 @@ are recorded here to preserve boundaries; P0 does not implement them.
 ## Non-negotiable boundaries
 
 1. This public MIT package has PHP 8.3+ compatibility and no third-party runtime
-   dependencies. The private proprietary Proxy has its own repository/releases.
+   dependencies. The proprietary Proxy has a public repository and independent releases.
 2. The Proxy transports opaque payloads and understands transport metadata only.
    It never implements financial or command semantics.
 3. Client daemon authority and the Telegram ⊂ WebUI ⊂ Text UI hierarchy remain
@@ -27,7 +27,7 @@ are recorded here to preserve boundaries; P0 does not implement them.
 | Decision | Recorded requirement / boundary |
 | --- | --- |
 | TP1 — Scope | Trademinator Telegram integration. No general-purpose multi-product gateway is part of P0. |
-| TP2 — Hosting | `telegram.trademinator.com` and `/api/v1/`, `/ws/`, `/webhook/` were planning targets; deployment/routes are not package contracts or provisioned by P0. |
+| TP2 — Hosting | The Proxy project owns deployment to `telegram.proxy.trademinator.com` and routing for HTTPS, WSS and webhooks. The package provisions no endpoints. |
 | TP3 — Telegram adapter | Use `irazasyed/telegram-bot-sdk` in the Proxy, not in the framework-free package. This supersedes the earlier direct-API proposal. |
 | TP4 — Sessions | `okayinc/stateless-session`, native PHP sessions and Redis handler; dedicated namespace, locking and persistence. Session identity is scoped by Telegram user and bot. Client-committed context supports recovery. |
 | TP5 — Availability | Telegram access is free, with no additional credits/accounts required for this frontend. Existing Client policies still govern access and actions. |
@@ -43,7 +43,7 @@ are recorded here to preserve boundaries; P0 does not implement them.
 | TP15 — Compatibility | Protocol-version negotiation only; older protocols remain supported until explicitly retired. Mandatory protocol version; optional Client software version, following the final TP15.9 decision. |
 | TP16 — Internal transport | Prefer Unix sockets on one server; internal TCP alternative. Multiple WebSocket workers deferred until benchmarks justify them. |
 | TP17 — Optional frontend | Telegram is optional; Client operation is independent. Immediate delivery or error, no Proxy queues, retained payloads, retries, replay or backlog. |
-| TP18 — Repositories/licensing | Public MIT `trademinator/telegram-protocol`; private proprietary `trademinator/telegram-proxy`; independent releases. StatelessSession dual GPL/MIT licensing was proposed and must be checked before Proxy dependency integration. No secrets committed. |
+| TP18 — Repositories/licensing | Both repositories have public source and independent releases. `trademinator/telegram-protocol` is MIT licensed. `trademinator/telegram-proxy` is proprietary. StatelessSession dual GPL/MIT licensing was proposed and must be checked before Proxy dependency integration. No secrets committed. |
 | TP19 — Announcements | Server → Client → frontends, free-form English Markdown/Unicode, severity 0–7 as syslog, targeted recipients, offline retrieval from Server, mandatory display, one-way with no acknowledgements or revision negotiation. Exactly six fields: `id`, `severity`, `body`, `time`, `recipients`, `status`. Each Client handles its own retrieval/display. Informational only. |
 
 ## Announcement severity vocabulary

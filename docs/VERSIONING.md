@@ -39,38 +39,20 @@ PHP versions, update the changelog and document any API or wire changes.
 Version-retirement policy applies even during pre-1.0 package development.
 P0 contains no publishing workflow and is not a Packagist release.
 
-## P2 control contracts
+## Live protocol 1 and migration from prerelease simulations
 
-`CONTROL-V1.md` adds a separately decoded version-1 management format. Existing
-P1 envelopes and negotiation objects are unchanged and all P1 fixtures remain in
-the test suite. P1-only peers do not automatically support management operations.
-Routes/connection phase select the parser; there is no feature negotiation or
-fallback reinterpretation. Authentication precedes P1 bootstrap negotiation.
-Unknown control versions fail explicitly; no protocol has been retired.
+All five formats in [INTEGRATION.md](INTEGRATION.md) are mandatory for a
+live version-1 implementation in its assigned role. Use `Decoder` after login.
+This defines the previously unspecified shared-socket contract. It preserves
+individual historical parser entry points and fixture bytes. Pre-release
+P1-only simulators must migrate both ends together before enabling live
+traffic. There is no fallback, feature negotiation or implicit retirement.
 
-## P3 delivery contracts
-
-`DELIVERY-V1.md` adds an explicitly decoded delivery companion format. All P1/P2
-wire representations and fixtures remain unchanged. Adapters must integrate the
-P3 format explicitly on their delivery route/phase; a protocol-1 selection alone
-does not establish that a pre-P3 application implements this format. There is no
-fallback reinterpretation, capability negotiation or implicit version retirement.
-
-## P4 session and file contracts
-
-`SESSION-V1.md` and `FILES-V1.md` are separately decoded protocol-1 companion
-formats. P1–P3 code and fixtures remain intact. Explicit route/phase integration
-selects these parsers; protocol-1 negotiation alone does not establish a pre-P4
-consumer's support. No feature negotiation, fallback parser or retirement is
-introduced. Contract tests exercise all old/new parser boundaries.
-
-## P5 stabilization review
-
-No wire fields, kinds, versions, error vocabulary, negotiation rules or runtime
-dependencies change. Historical P1–P4 fixture bytes remain intact. Legacy
-`Envelope` native PHP persistence now throws `LogicException`, enforcing the
-existing prohibition; this is an intentional PHP API hardening change, not a new
-wire version. All explicit JSON construction/export APIs remain supported.
+The live profile requires timed and identified P3 input, scoped pairing codes
+and verified file-transfer metadata. Session and file mutation outcomes have
+their own records. Applications must explicitly use `toJson()` to send messages,
+and `toWireArray()` for file scope and metadata. Catch `ProtocolException`
+explicitly. It no longer inherits from `InvalidArgumentException`.
 
 The release target is package 1.0.0 with wire protocol 1. A green contract matrix
 is evidence of package interoperability only, not live Proxy/Client deployment.

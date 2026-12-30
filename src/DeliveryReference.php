@@ -7,6 +7,8 @@ namespace Trademinator\TelegramProtocol;
 /** Correlation metadata only: no payload, credentials or claim of authenticated ownership. */
 final readonly class DeliveryReference
 {
+    use RejectsNativeRestore;
+
     private function __construct(
         public ProtocolVersion $protocolVersion,
         public DeliveryKind $kind,

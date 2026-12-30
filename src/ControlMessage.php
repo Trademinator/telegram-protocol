@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Trademinator\TelegramProtocol;
 
 /** Pure registration/authentication/pairing metadata. Validation is not authorization. */
-final readonly class ControlMessage implements \JsonSerializable
+final readonly class ControlMessage
 {
     public const DEFAULT_MAX_BYTES = 4096;
     public const PAIRING_CODE_TTL_SECONDS = 600;
@@ -26,18 +26,12 @@ final readonly class ControlMessage implements \JsonSerializable
     public static function fromArray(#[\SensitiveParameter] array $data): self
     {
         $invalid = ErrorCode::InvalidHandshake;
+        $version = CompanionWire::version($data['protocol_version'] ?? null, $invalid);
         $base = ['protocol_version', 'operation', 'kind', 'id', 'instance_id'];
         foreach ($base as $key) {
             if (!isset($data[$key]) || !is_string($data[$key])) {
                 throw new ProtocolException($invalid);
             }
-        }
-        if (preg_match('/\A[1-9][0-9]{0,8}\z/D', $data['protocol_version']) !== 1) {
-            throw new ProtocolException($invalid);
-        }
-        $version = ProtocolVersion::tryFrom($data['protocol_version']);
-        if ($version === null) {
-            throw new ProtocolException(ErrorCode::UnsupportedProtocol);
         }
         $operation = ControlOperation::tryFrom($data['operation']);
         $kind = ControlKind::tryFrom($data['kind']);
@@ -91,6 +85,34 @@ final readonly class ControlMessage implements \JsonSerializable
             throw new ProtocolException(ErrorCode::IncompatibleProtocol);
         }
         return $message;
+    }
+
+    /** Public routing namespace only. The Client appends 10 fresh random bytes in lower-case hex. */
+    public static function pairingPrefix(string $instanceId): string
+    {
+        if (!Wire::token($instanceId)) {
+            throw new \InvalidArgumentException('Invalid instance identifier');
+        }
+        return substr(hash('sha256', $instanceId), 0, 32) . '_';
+    }
+
+    public function assertPairingScope(): void
+    {
+        $code = $this->details['pairing_code'] ?? null;
+        if (
+            $code !== null && (
+                !str_starts_with($code, self::pairingPrefix($this->instanceId))
+                || preg_match('/\A[0-9a-f]{32}_[0-9a-f]{20}\z/D', $code) !== 1
+            )
+        ) {
+            throw new ProtocolException(ErrorCode::InvalidHandshake);
+        }
+        if (
+            $this->operation === ControlOperation::PublishPairingCode
+            && ($this->details['error'] ?? null) === ControlFailure::PairingConflict->value
+        ) {
+            throw new ProtocolException(ErrorCode::InvalidHandshake);
+        }
     }
 
     /** Correlate metadata only; caller must bind both records to the same authenticated exchange. */

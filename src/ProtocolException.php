@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Trademinator\TelegramProtocol;
 
-final class ProtocolException extends \InvalidArgumentException
+final class ProtocolException extends \RuntimeException
 {
     public function __construct(public readonly ErrorCode $errorCode)
     {

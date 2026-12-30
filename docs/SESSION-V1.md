@@ -12,7 +12,7 @@ Every record has exactly these fields plus the kind-specific fields below:
 | Field | Representation |
 | --- | --- |
 | protocol_version | String `1`; unknown versions fail explicitly |
-| kind | One of the six values below |
+| kind | One of the eight values below |
 | id | Correlation token, distinct from reply_to |
 | instance_id | Authenticated Client instance routing token |
 | bot_id, user_id | Positive canonical decimal strings, signed 64-bit maximum |
@@ -30,6 +30,8 @@ Client's context. IDs are not authentication credentials.
 | context_replace | revision, context | Client → Proxy: replace the entire committed context |
 | context_invalidate | revision | Client → Proxy: discard the specified committed revision |
 | context_clear | revision | Client → Proxy: commit an empty-state generation and remove context |
+| context_applied | reply_to, revision | Proxy → Client confirms a committed replace, invalidation or clear |
+| context_failed | reply_to, revision, error | Proxy → Client reports a failure or uncertain outcome for a mutation |
 | context_restore_request | none | Proxy → Client: request the Client's current committed context |
 | context_restored | reply_to, revision, context | Client → Proxy: authoritative replacement for that request |
 | context_unavailable | reply_to | Client → Proxy: no restorable committed context; remove stale local context |
@@ -48,11 +50,20 @@ Client-approved navigation metadata only, never commands, credentials, TOTP,
 pending confirmations, cached output or financial authority. The Client decides
 which context is safe; opacity means the package cannot establish that safety.
 
-A restore result must match the request's protocol, id, instance, bot, user and
-session. `assertReplyTo()` accepts the original or its context-free
-`reference()`. It validates metadata only; the caller must check that the
-request is outstanding and still valid. No acknowledgements, automatic resend,
-queue, offline snapshot or application permission is introduced.
+A restore result or mutation outcome must match the original protocol, id,
+instance, bot, user and session. Mutation outcomes also echo the exact revision.
+Call `assertReplyTo()` with the original or its context-free `reference()`.
+The application must check outstanding state, ownership and freshness.
+Only send `context_applied` after committing the requested change. A stale or
+rejected change must never receive a success response. No outcome carries
+context or receives a further acknowledgement.
+
+Use `context_failed` only for a replace, invalidate or clear request. Its
+`error` must be `delivery_failed`, `delivery_timeout`, `unauthenticated`,
+`rate_limited`, `internal_error` or `payload_too_large`. Use `delivery_timeout`
+for an uncertain result. Never infer rollback or automatically replay a
+mutation. Reconcile against current authoritative state on a fresh exchange.
+The Client uses `context_unavailable` for an unavailable restore result.
 
 ## Session lifecycle
 
@@ -62,16 +73,14 @@ activity updates, locks, expiry and storage. Paired registrations remain
 indefinite and are separate from session expiry. Restoration obtains the current
 Client-committed state; it cannot extend authentication/TOTP validity, restore
 confirmations, bypass revocation, replay commands or change daemon policy.
-If the Client is offline, existing P3 delivery errors apply; no Proxy snapshot
-may substitute for it. Expired sessions cannot be resurrected from stale local
+If the Client is offline, fail the transport immediately. Never substitute a
+Proxy snapshot. Expired sessions cannot be resurrected from stale local
 records; an application must establish a valid session and current identity.
 
 ## Codec, privacy and compatibility
 
-Use the dedicated parser on an explicitly integrated session route/phase.
-P1–P3 formats remain unchanged; negotiating protocol 1 does not establish that
-a pre-P4 consumer implements this companion format. No capability negotiation,
-fallback reinterpretation or protocol retirement is added.
+Use the shared decoder for live traffic and the dedicated parser for isolated
+contract checks. Historical session fixtures retain their original encoding.
 
 `fromJson()` and `toJson()` default to a 1 MiB bound; callers may set a
 positive bound. Direct `fromArray()` validates shape but is not a byte-size

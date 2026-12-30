@@ -9,6 +9,9 @@ final class Json
 {
     public const DEFAULT_MAX_BYTES = 1048576;
 
+    private const MAX_CONTAINERS = 64;
+    private const MAX_MEMBERS = 64;
+
     /** @return array<string, mixed> */
     public static function decode(
         #[\SensitiveParameter] string $json,
@@ -16,10 +19,11 @@ final class Json
         ErrorCode $error = ErrorCode::InvalidEnvelope,
     ): array {
         self::size($json, $maxBytes);
+        // Validate syntax without materializing the tree so the structural scan can trust delimiters.
         if (!json_validate($json, 32)) {
             throw new ProtocolException($error);
         }
-        self::rejectDuplicateKeys($json, $error);
+        self::checkStructure($json, $error);
         try {
             $object = json_decode($json, false, 32, JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
@@ -38,7 +42,10 @@ final class Json
         int $maxBytes = self::DEFAULT_MAX_BYTES,
     ): string {
         try {
-            $json = json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            $json = json_encode(
+                $data,
+                JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_LINE_TERMINATORS,
+            );
         } catch (\JsonException) {
             throw new ProtocolException(ErrorCode::InvalidEnvelope);
         }
@@ -46,8 +53,8 @@ final class Json
         return $json;
     }
 
-    /** JSON syntax is already validated; this bounded scan only detects repeated object keys. */
-    private static function rejectDuplicateKeys(#[\SensitiveParameter] string $json, ErrorCode $error): void
+    /** Bound each key table and array before decoding. Ignore delimiters inside opaque strings. */
+    private static function checkStructure(#[\SensitiveParameter] string $json, ErrorCode $error): void
     {
         $stack = [];
         $containers = 0;
@@ -55,29 +62,33 @@ final class Json
         for ($offset = 0; $offset < $length; $offset++) {
             $char = $json[$offset];
             if ($char === '{' || $char === '[') {
-                if (++$containers > 64) {
+                if (++$containers > self::MAX_CONTAINERS) {
                     throw new ProtocolException($error);
                 }
-                $stack[] = [];
+                $stack[] = ['commas' => 0, 'keys' => []];
+            } elseif ($char === ',') {
+                // In valid JSON each comma separates two members of the current object or array.
+                if (++$stack[array_key_last($stack)]['commas'] >= self::MAX_MEMBERS) {
+                    throw new ProtocolException($error);
+                }
             } elseif ($char === '}' || $char === ']') {
                 array_pop($stack);
             } elseif ($char === '"') {
                 $start = $offset++;
-                while ($offset < $length && $json[$offset] !== '"') {
-                    if ($json[$offset] === '\\') {
-                        $offset++;
-                    }
-                    $offset++;
+                $offset += strcspn($json, '"\\', $offset);
+                while ($json[$offset] === '\\') {
+                    $offset += 2;
+                    $offset += strcspn($json, '"\\', $offset);
                 }
                 $next = $offset + 1;
                 $next += strspn($json, " \t\r\n", $next);
                 if ($next < $length && $json[$next] === ':') {
                     $key = json_decode(substr($json, $start, $offset - $start + 1), true, 32, JSON_THROW_ON_ERROR);
-                    $index = count($stack) - 1;
-                    if (isset($stack[$index][$key]) || count($stack[$index]) >= 64) {
+                    $index = array_key_last($stack);
+                    if (isset($stack[$index]['keys'][$key])) {
                         throw new ProtocolException($error);
                     }
-                    $stack[$index][$key] = true;
+                    $stack[$index]['keys'][$key] = true;
                 }
             }
         }

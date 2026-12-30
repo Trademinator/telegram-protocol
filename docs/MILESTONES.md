@@ -99,7 +99,7 @@ T8 resource protection. Return to Client M6.3D only after the required Proxy wor
 
 ## Integration sequence
 
-Build the shared package and private Telegram Proxy in their respective projects.
+Build the shared package and Telegram Proxy in their respective projects.
 Client M6.3A–C precede the integration handoff; return to the Client project for
 M6.3D after the needed Proxy/protocol work. Server announcement work belongs in
 the Server project. This file does not replace or renumber later project plans.

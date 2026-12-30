@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Trademinator\TelegramProtocol;
 
 /** Transport-only delivery records. Parsing and correlation never authorize delivery. */
-final readonly class DeliveryMessage implements \JsonSerializable
+final readonly class DeliveryMessage
 {
     private const FAILURES = [
         ErrorCode::ClientUnavailable, ErrorCode::DeliveryFailed, ErrorCode::DeliveryTimeout,
@@ -25,29 +25,29 @@ final readonly class DeliveryMessage implements \JsonSerializable
         public ?DeliveryStatus $status,
         public ?ErrorCode $error,
         public ?int $retryAfterSeconds,
+        public ?int $telegramDate,
+        public ?int $receivedAt,
+        public ?int $deadlineAt,
     ) {
     }
 
     /** @param array<string, mixed> $data */
     public static function fromArray(#[\SensitiveParameter] array $data): self
     {
+        $version = CompanionWire::version($data['protocol_version'] ?? null);
         $base = ['protocol_version', 'kind', 'id', 'instance_id', 'priority'];
-        Wire::keys($data, $base, ['telegram', 'payload', 'reply_to', 'status', 'error', 'retry_after_seconds']);
-        $versionValue = $data['protocol_version'];
-        if (!is_string($versionValue) || preg_match('/\A[1-9][0-9]{0,8}\z/D', $versionValue) !== 1) {
-            throw new ProtocolException(ErrorCode::InvalidEnvelope);
-        }
-        $version = ProtocolVersion::tryFrom($versionValue);
-        if ($version === null) {
-            throw new ProtocolException(ErrorCode::UnsupportedProtocol);
-        }
+        Wire::keys($data, $base, [
+            'telegram', 'payload', 'reply_to', 'status', 'error', 'retry_after_seconds',
+            'telegram_date', 'received_at', 'deadline_at',
+        ]);
         $kind = is_string($data['kind']) ? DeliveryKind::tryFrom($data['kind']) : null;
         $priority = is_string($data['priority']) ? Priority::tryFrom($data['priority']) : null;
         if ($kind === null || $priority === null || !Wire::token($data['id']) || !Wire::token($data['instance_id'])) {
             throw new ProtocolException(ErrorCode::InvalidEnvelope);
         }
         $fields = $kind->fields();
-        $optional = [];
+        $timing = ['telegram_date', 'received_at', 'deadline_at'];
+        $optional = $kind === DeliveryKind::Request ? $timing : [];
         if ($kind === DeliveryKind::Receipt && ($data['status'] ?? null) === DeliveryStatus::Failed->value) {
             $fields[] = 'error';
             if (($data['error'] ?? null) === ErrorCode::RateLimited->value) {
@@ -55,6 +55,11 @@ final readonly class DeliveryMessage implements \JsonSerializable
             }
         }
         Wire::keys($data, [...$base, ...$fields], $optional);
+        foreach ($timing as $field) {
+            if (array_key_exists($field, $data) && (!is_int($data[$field]) || $data[$field] <= 0)) {
+                throw new ProtocolException(ErrorCode::InvalidEnvelope);
+            }
+        }
         $replyTo = $data['reply_to'] ?? null;
         if (in_array('reply_to', $fields, true) && (!Wire::token($replyTo) || $replyTo === $data['id'])) {
             throw new ProtocolException(ErrorCode::InvalidEnvelope);
@@ -93,7 +98,7 @@ final readonly class DeliveryMessage implements \JsonSerializable
         if (array_key_exists('retry_after_seconds', $data) && (!is_int($retryAfter) || $retryAfter < 1)) {
             throw new ProtocolException(ErrorCode::InvalidEnvelope);
         }
-        return new self(
+        $record = new self(
             $version,
             $kind,
             $data['id'],
@@ -105,7 +110,45 @@ final readonly class DeliveryMessage implements \JsonSerializable
             $status,
             $error,
             $retryAfter,
+            $data['telegram_date'] ?? null,
+            $data['received_at'] ?? null,
+            $data['deadline_at'] ?? null,
         );
+        // Historical P3 fixtures have none of the timing fields. Never accept a partial upgrade.
+        if ($record->telegramDate !== null || $record->receivedAt !== null || $record->deadlineAt !== null) {
+            $record->assertRequestMetadata();
+        }
+        return $record;
+    }
+
+    /** Required by the live decoder. Callback queries have no Telegram press timestamp. */
+    public function assertRequestMetadata(): void
+    {
+        $fields = $this->telegram?->jsonSerialize() ?? [];
+        if (
+            $this->kind !== DeliveryKind::Request || !isset($fields['user_id'], $fields['update_id'])
+            || $this->receivedAt === null || $this->deadlineAt === null || $this->deadlineAt <= $this->receivedAt
+            || isset($fields['callback_query_id']) !== ($this->telegramDate === null)
+        ) {
+            throw new ProtocolException(ErrorCode::InvalidEnvelope);
+        }
+    }
+
+    /** Check at ingress and again before use. A callback still needs a live, single-use Client action. */
+    public function assertFreshAt(int $now, int $maxAgeSeconds, int $clockSkewSeconds = 0): void
+    {
+        if ($now < 0 || $maxAgeSeconds < 1 || $clockSkewSeconds < 0) {
+            throw new \InvalidArgumentException('Invalid request clock policy');
+        }
+        $this->assertRequestMetadata();
+        $origin = $this->telegramDate ?? $this->receivedAt;
+        if (
+            $origin - $this->receivedAt > $clockSkewSeconds || $this->receivedAt - $now > $clockSkewSeconds
+            || $origin - $now > $clockSkewSeconds || $now - $origin >= $maxAgeSeconds
+            || $now - $this->receivedAt >= $maxAgeSeconds || $now >= $this->deadlineAt
+        ) {
+            throw new ProtocolException(ErrorCode::DeliveryTimeout);
+        }
     }
 
     public static function fromJson(
@@ -177,6 +220,9 @@ final readonly class DeliveryMessage implements \JsonSerializable
             'status' => $this->status?->value,
             'error' => $this->error?->value,
             'retry_after_seconds' => $this->retryAfterSeconds,
+            'telegram_date' => $this->telegramDate,
+            'received_at' => $this->receivedAt,
+            'deadline_at' => $this->deadlineAt,
             ] as $key => $value
         ) {
             if ($value !== null) {

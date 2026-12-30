@@ -1,6 +1,24 @@
 # Changelog
 
-## Unreleased — P5 / target 1.0.0 (2026-12-30)
+## Unreleased
+
+### Protocol hardening
+
+- Bound object and array growth before decoding. Compare Telegram context
+  exactly, preserving key-order independence. Check versions before v1 fields.
+- Add a sender-aware live decoder, time and identity checks, scoped pairing
+  codes, session and file results, upload tokens and integrity metadata.
+- Restrict metadata controls while preserving opaque payloads and Unicode
+  separators. Block native object restoration and implicit secret export.
+- Use `toJson()` for transmission and `toWireArray()` for file metadata.
+  Catch `ProtocolException` explicitly. See `docs/VERSIONING.md` for migration.
+
+- Pin the CI actions to verified commits.
+- Clarify pairing code lookup and administrator approval, credential proof
+  during rotation and revocation, and the Proxy's public source license status.
+- Retire the initial GitHub import guide and remove local machine details.
+
+### P5 (2026-12-30)
 
 - Add cross-contract transcripts, historical serialization/byte-boundary checks
   and malformed JSON regression coverage.
@@ -12,7 +30,7 @@
   the linked validation record.
 - Document adapter responsibilities and the separate release/publication gates.
 
-## Unreleased — P4 (2026-12-30)
+### P4 (2026-12-30)
 
 - Add opaque session replacement, invalidation, clearing and restoration contracts
   with context-free scoped correlation.
@@ -21,7 +39,7 @@
 - Add strict golden/negative/interoperability tests and normative contract docs;
   preserve P1–P3 contracts and all application ownership boundaries.
 
-## Unreleased — P3 (2026-12-30)
+### P3 (2026-12-30)
 
 - Add separate immutable delivery records for input, responses, progress, late
   responses, delivery receipts, original-message deletion and notifications.
@@ -32,7 +50,7 @@
 - Add golden delivery scenarios and compatibility tests; preserve P1/P2 formats
   and all application ownership boundaries.
 
-## Unreleased — P2 (2026-12-30)
+### P2 (2026-12-30)
 
 - Add separate version-1 control contracts for registration, authentication,
   credential rotation/revocation and pairing-code publication/approval/denial/revocation.
@@ -43,7 +61,7 @@
 - Add golden exchanges and malformed-input tests without changing P1 wire formats,
   runtime dependencies, or Client/Server/Proxy application code.
 
-## P1 — 2026-12-30
+### P1 (2026-12-30)
 
 - Implement transport protocol 1, immutable envelopes and strict JSON validation.
 - Preserve scoped Telegram identifiers and opaque UTF-8 payload strings.
@@ -51,7 +69,7 @@
 - Add golden wire fixtures, malformed-input and compatibility tests.
 - Document application integration responsibilities; no runtime dependencies added.
 
-## Unreleased — P0 (2026-12-30)
+### P0 (2026-12-30)
 
 - Public MIT Composer library foundation with PHP 8.3+ and PSR-4 configuration.
 - PHPUnit foundation checks, PSR-12 tooling and GitHub Actions matrix.

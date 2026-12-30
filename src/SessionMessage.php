@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Trademinator\TelegramProtocol;
 
 /** Client-committed context carriage only; no session store or restoration of authority. */
-final readonly class SessionMessage implements \JsonSerializable
+final readonly class SessionMessage
 {
     public const IDLE_TTL_SECONDS = 2592000;
 
@@ -20,15 +20,16 @@ final readonly class SessionMessage implements \JsonSerializable
         public ?string $replyTo,
         public ?string $revision,
         #[\SensitiveParameter] private ?string $context,
+        public ?ErrorCode $error,
     ) {
     }
 
     /** @param array<string, mixed> $data */
     public static function fromArray(#[\SensitiveParameter] array $data): self
     {
+        $version = CompanionWire::version($data['protocol_version'] ?? null);
         $base = ['protocol_version', 'kind', 'id', 'instance_id', 'bot_id', 'user_id', 'session_id'];
-        Wire::keys($data, $base, ['reply_to', 'revision', 'context']);
-        $version = CompanionWire::version($data['protocol_version']);
+        Wire::keys($data, $base, ['reply_to', 'revision', 'context', 'error']);
         $kind = is_string($data['kind']) ? SessionKind::tryFrom($data['kind']) : null;
         if ($kind === null) {
             throw new ProtocolException(ErrorCode::InvalidEnvelope);
@@ -58,6 +59,7 @@ final readonly class SessionMessage implements \JsonSerializable
             $data['reply_to'] ?? null,
             $data['revision'] ?? null,
             $data['context'] ?? null,
+            $kind === SessionKind::Failed ? CompanionWire::failure($data['error']) : null,
         );
     }
 
@@ -73,13 +75,17 @@ final readonly class SessionMessage implements \JsonSerializable
         return $message;
     }
 
-    /** Match an outstanding restore request; authentication/freshness remain application checks. */
+    /** Match a restore request or mutation and its revision; authentication/freshness remain application checks. */
     public function assertReplyTo(#[\SensitiveParameter] self|SessionReference $request): void
     {
+        $matches = match ($this->kind) {
+            SessionKind::Restored, SessionKind::Unavailable => $request->kind === SessionKind::RestoreRequest,
+            SessionKind::Applied, SessionKind::Failed => $this->revision === $request->revision
+                && in_array($request->kind, [SessionKind::Replace, SessionKind::Invalidate, SessionKind::Clear], true),
+            default => false,
+        };
         if (
-            !in_array($this->kind, [SessionKind::Restored, SessionKind::Unavailable], true)
-            || $request->kind !== SessionKind::RestoreRequest
-            || $this->replyTo !== $request->id || $this->protocolVersion !== $request->protocolVersion
+            !$matches || $this->replyTo !== $request->id || $this->protocolVersion !== $request->protocolVersion
             || $this->instanceId !== $request->instanceId || $this->botId !== $request->botId
             || $this->userId !== $request->userId || $this->sessionId !== $request->sessionId
         ) {
@@ -109,7 +115,10 @@ final readonly class SessionMessage implements \JsonSerializable
             'user_id' => $this->userId,
             'session_id' => $this->sessionId,
         ];
-        $optional = ['reply_to' => $this->replyTo, 'revision' => $this->revision, 'context' => $this->context];
+        $optional = [
+            'reply_to' => $this->replyTo, 'revision' => $this->revision,
+            'context' => $this->context, 'error' => $this->error?->value,
+        ];
         foreach ($optional as $key => $value) {
             if ($value !== null) {
                 $data[$key] = $value;

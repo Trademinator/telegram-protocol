@@ -4,21 +4,53 @@ This is the public, dependency-free contract package. It does not run a Proxy,
 contact Telegram or implement authentication, authorization, storage or delivery.
 The normative wire specifications remain the five version-1 documents below.
 
-## Select a parser explicitly
+## Protocol 1 on a live connection
+
+A peer offering protocol 1 for live use must implement all the formats below
+in its assigned role. No feature negotiation is needed. A historical fixture
+reader alone cannot advertise support. Upgrade both prerelease adapters before
+using the live profile. Pre-upgrade simulations remain readable with the
+individual parsers. No deployed version has been retired.
+
+HTTPS `/api/v1/control` handles instance management. The current WSS `/ws/`
+bootstrap is fixed at control version 1 for authentication, followed by the
+version offer and selection. A future incompatible login must use a separately
+versioned endpoint. Reject unknown bootstrap formats without a fallback.
+
+After login and negotiation, route **every** frame through the same decoder.
+The receiver supplies the sender from the authenticated connection. Never read
+the sender from the message. For example, a Proxy receiving a Client frame uses
+
+```php
+use Trademinator\TelegramProtocol\Decoder;
+use Trademinator\TelegramProtocol\Sender;
+
+$record = Decoder::fromJson($frame, Sender::Client, $selectedVersion);
+```
+
+Decode the JSON object once. An `operation` selects pairing controls. A `type`
+selects heartbeat only. Otherwise the exact `kind` selects delivery, session
+or file traffic. Strict schemas reject mixed and unknown discriminators.
+Legacy P1 application traffic, nested login, registration, rotation and
+revocation are forbidden on this channel. Never retry another parser.
+The existing per-format codecs remain available for dedicated bootstrap,
+trusted construction, compatibility testing and explicit wire export.
 
 | Route / connection phase | Parser | Default encoded input/output bound | Specification |
 | --- | --- | --- | --- |
 | Bootstrap offer / selection | `HandshakeOffer` / `Negotiator` | 4,096 bytes | [Protocol](PROTOCOL-V1.md) |
-| Legacy transport envelope | `Envelope` | 1,048,576 bytes | [Protocol](PROTOCOL-V1.md) |
+| P1 heartbeat (legacy envelope codec) | `Envelope` | 1,048,576 bytes | [Protocol](PROTOCOL-V1.md) |
 | Registration, authentication, pairing | `ControlMessage` | 4,096 bytes | [Control](CONTROL-V1.md) |
 | Input, response, progress, receipts, notifications | `DeliveryMessage` | 1,048,576 bytes | [Delivery](DELIVERY-V1.md) |
 | Committed context / restoration | `SessionMessage` | 1,048,576 bytes | [Sessions](SESSION-V1.md) |
 | File offer / upload / reuse / invalidation | `FileMessage` | 16,384 bytes | [Files](FILES-V1.md) |
 
-The integration chooses the parser through its explicit route/phase contract.
-Never try parsers until one accepts a record. Protocol 1 negotiation alone does
-not prove a pre-P2/P3/P4 application implements the corresponding companion
-formats. There is no feature negotiation or automatic parser upgrade.
+The frame limit applies to every channel, with additional smaller control and
+file limits. Receipts can travel in either direction. Resolve the original
+on the same connection and call `Decoder::assertReceiptTo($receipt, $sender,
+$originalReference)` before accepting one. Correlate other replies with
+`assertReplyTo()`. Enforce matching current identity and outstanding state.
+See [Delivery](DELIVERY-V1.md) for freshness and duplicate suppression.
 
 `fromJson()` validates JSON syntax, duplicate keys, bounded depth, field types,
 version and shape. `toJson()` validates encoded size; neither inspects opaque
@@ -71,11 +103,24 @@ reports `invalid_envelope`. Unsupported well-formed message versions report
 Encoded byte overflow reports `payload_too_large`. Invalid caller limits are
 programming errors (`InvalidArgumentException`), not peer authentication failures.
 
-PHP native serialization/restoration is blocked on all message classes, including
-legacy `Envelope`. Explicit JSON export includes sensitive content and is only for
-immediate transport. Debug redaction is not permission to log whole object graphs.
-Only permitted metadata/references may be persisted under the documented retention
-policy. The package cannot prevent an application from writing exported strings.
+The five message classes and Telegram context exclude private fields from
+implicit JSON. Use `toJson()` for transmission. Calling a message's
+`jsonSerialize()` directly still exports the full fields, including secrets.
+File scopes and metadata use `toWireArray()` for full explicit export.
+Never log whole objects, arrays, raw frames, exceptions with arguments,
+`var_export()` output or transport headers. Public routing metadata may still
+be visible. Native restoration cannot bypass validation on message, reference,
+offer or metadata objects. `ProtocolException` now extends `RuntimeException`,
+so catch it explicitly before generic operational errors.
+
+## Identity and trust
+
+The Proxy sees Telegram inputs, including any TOTP in transit, and attests
+the sender to the Client. A compromised Proxy could impersonate a paired user
+or relay a fresh code. TLS alone cannot remove this trust. Keep access limited,
+disable body tracing and enforce current pairing, permissions and single-use
+TOTP where required by the Client daemon. Only the Client authorizes financial
+actions. Never use Proxy identity or a session to relax an existing check.
 
 ## What the integration fixtures prove
 

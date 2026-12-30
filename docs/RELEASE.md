@@ -17,7 +17,8 @@ git diff --check
 
 `composer check` includes a separate PHP process capped at 64 MiB. It verifies
 exact input limits, one-byte overflow, escape-expanded opaque payloads, repeated
-parse/release cycles, broad malformed objects and fixed failures. It reports peak
+parse/release cycles, broad malformed objects, arrays of small objects and
+scalars, literal Unicode line separators and fixed failures. It reports peak
 memory as a diagnostic; it is not a live Proxy performance guarantee.
 
 `composer dist:check` builds a Composer TAR archive, validates required docs/source
@@ -36,13 +37,11 @@ rewrite the committed baseline lockfile.
 
 ## Compatibility review
 
-- P1–P4 wire fields, kinds, errors, defaults, negotiation and fixture bytes remain
-  unchanged. No protocol is retired and no runtime dependency is added.
-- Native `Envelope` serialization/restoration is now rejected, consistently with
-  the later message classes. This intentionally enforces an existing prohibition;
-  it is a documented PHP API hardening change. Do not migrate to JSON persistence.
-- Companion parser adoption requires explicit application integration. A protocol-1
-  agreement does not automatically upgrade an older adapter.
+- Preserve all historical fixtures and test the complete live profile separately.
+  Check [migration requirements](VERSIONING.md) before upgrading prerelease peers.
+- Verify direction, freshness, duplicate suppression, consent and timeouts in
+  the applications. Check log redaction using synthetic inputs. Confirm file
+  token consumption, byte integrity and scoped mutation outcomes before rollout.
 - The live Proxy T5–T7 integration gate remains separate. Record its acceptance in
   the Proxy repository before claiming end-to-end compatibility.
 

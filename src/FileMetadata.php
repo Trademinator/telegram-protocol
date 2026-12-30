@@ -7,6 +7,8 @@ namespace Trademinator\TelegramProtocol;
 /** Reference metadata only, never bytes, paths, URLs, captions or cached text. */
 final readonly class FileMetadata implements \JsonSerializable
 {
+    use RejectsNativeRestore;
+
     private function __construct(
         public string $format,
         public string $contentType,
@@ -55,7 +57,7 @@ final readonly class FileMetadata implements \JsonSerializable
     }
 
     /** @return array<string, string|bool|int|null> */
-    public function jsonSerialize(): array
+    public function toWireArray(): array
     {
         return [
             'format' => $this->format,
@@ -65,6 +67,12 @@ final readonly class FileMetadata implements \JsonSerializable
             'cacheable' => $this->cacheable,
             'expires_at' => $this->expiresAt,
         ];
+    }
+
+    /** Implicit JSON encoding must never expose reference metadata. @return array<string, string> */
+    public function jsonSerialize(): array
+    {
+        return $this->__debugInfo();
     }
 
     /** @return array<string, string> */

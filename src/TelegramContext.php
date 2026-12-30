@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Trademinator\TelegramProtocol;
 
 /** Native Telegram references, scoped to a bot; no synthetic message identifiers. */
-final readonly class TelegramContext implements \JsonSerializable
+final readonly class TelegramContext
 {
+    use RejectsNativeRestore;
+
     private const OPTIONAL = [
         'user_id', 'chat_id', 'message_id', 'message_thread_id', 'update_id',
         'callback_query_id', 'inline_message_id', 'business_connection_id',

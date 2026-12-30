@@ -13,13 +13,9 @@ uses `operation` and `kind`. Their formats, enums, fixtures and negotiation are
 unchanged. The three parsers reject each other's records. The field names below
 are the P3 specification, not a claim that planning prescribed a JSON encoding.
 
-Adapters must explicitly implement this format on their delivery route/connection
-phase, after P2 authentication and P1 negotiation. Protocol 1 alone does not
-prove a pre-P3 application implements this companion format. Do not send it to
-an unintegrated peer, retry a failed parse using another parser, silently convert
-progress/late/deletion records into P1 messages, or add capability negotiation.
-Unknown versions fail explicitly; no protocol version is retired. The live
-adapter dispatch and Client integration remain separate milestones.
+Use [the shared decoder](INTEGRATION.md) after authentication and negotiation.
+Only delivery records carry application input and output on the live socket.
+Historical standalone records remain readable for compatibility.
 
 ## Records
 
@@ -31,7 +27,7 @@ from trusted registration metadata for display; user text cannot select identity
 
 | `kind` | Additional required fields | Meaning |
 | --- | --- | --- |
-| `request` | `telegram`, `payload` | Incoming opaque Telegram input, Proxy → Client |
+| `request` | `telegram`, `payload`, `received_at`, `deadline_at`, `telegram_date` except on callbacks | Incoming opaque Telegram input, Proxy → Client |
 | `response` | `reply_to`, `telegram`, `payload` | Client's opaque final response |
 | `progress` | `reply_to`, `telegram`, `payload` | Client's intermediate output; not completion or delivery acknowledgement |
 | `late_response` | `reply_to`, `telegram`, `payload` | Client output arriving after the application's response deadline |
@@ -52,6 +48,37 @@ chat, message, thread, update, callback, inline and business connection context.
 Requests, responses and notifications support inline contexts and zero message
 IDs exactly as P1 does. Adapters must still verify that a usable destination
 exists; syntactically valid metadata does not guarantee Telegram access.
+
+## Live request identity, age and replay
+
+A live request requires Telegram `bot_id`, `user_id` and `update_id`, even
+for inline callbacks. Obtain them from the verified update. Never substitute
+a chat ID for an absent sender. Record times as positive integer Unix seconds.
+
+- `telegram_date` is Telegram's original message date. Do not replace it with
+  webhook arrival time or reuse a keyboard message's date as a button press.
+- `received_at` is the first receipt at the Proxy. `deadline_at` must be later.
+  Use the configured response interval (default 30 seconds). The Client marks
+  output at or after this deadline as late. Progress does not reset it.
+- For `callback_query_id`, omit `telegram_date`. The Client must also bind any
+  actionable callback to a current, unexpired, single-use action for the
+  correct instance, bot, user and context. Reject missing or reused actions.
+  Receipt time alone cannot prove when the button was pressed.
+
+Call `assertFreshAt($now, $maxAge, $skew)` at ingress and before Client use.
+The Proxy defaults to a maximum age of 60 seconds and a future clock tolerance
+of 5 seconds. Reject at the age or deadline boundary. Apply an independent
+local maximum even if a peer supplies a distant deadline. Consume a given
+instance/bot/update tuple atomically at most once across reconnects. Retain
+only duplicate markers for 24 hours, never payloads. The Client needs its own
+duplicate protection before dispatch. A duplicate, timeout or failure never
+permits an automatic resend. The same update can reach multiple intended
+instances once each. A late response does not authorize a late request.
+
+The standalone codec reads untimed P3 fixtures for historical compatibility.
+It validates every timed record. The live decoder always requires timing.
+See [Telegram updates](https://core.telegram.org/bots/api#getting-updates)
+and [callback queries](https://core.telegram.org/bots/api#callbackquery).
 
 ## Correlation and multi-instance routing
 
@@ -112,8 +139,7 @@ IP-based limit, pending/queued status or automatic retry is introduced.
 ## Progress, late output and original-message deletion
 
 Progress carries Client-authored opaque output. Applications choose when to emit
-it and when the response deadline elapses; this package starts no clock and
-invents no progress interval. After a deadline, preserve an explicitly attributed
+it. The request specifies the deadline. After it, preserve an explicitly attributed
 `late_response` when it can still be correlated to the authenticated original
 exchange. It is newly arriving output, not replayed input. Disconnection requires
 immediate error/disposal, never caching for later reconnection. The package does
@@ -153,15 +179,18 @@ deliberately contains the wire body: never log or persist it. Reflection/casts
 and arbitrary application logging are not made safe by these protections.
 
 ```php
+use Trademinator\TelegramProtocol\Decoder;
+use Trademinator\TelegramProtocol\DeliveryKind;
 use Trademinator\TelegramProtocol\DeliveryMessage;
+use Trademinator\TelegramProtocol\Sender;
 
-$input = DeliveryMessage::fromJson($boundedInputJson, negotiatedVersion: $version);
-$reference = $input->reference();
-// Adapter forwards immediately to the authenticated Client, then drops the body.
-unset($input);
-$reply = DeliveryMessage::fromJson($boundedReplyJson, negotiatedVersion: $version);
-$reply->assertReplyTo($reference);
-// Adapter checks authenticated ownership/freshness before presenting this output.
+$input = Decoder::fromJson($boundedInputJson, Sender::Proxy, $version);
+if ($input instanceof DeliveryMessage && $input->kind === DeliveryKind::Request) {
+    $input->assertFreshAt(time(), 60, 5);
+    // Check pairing and atomically reserve this update before dispatch.
+    // Keep only the scoped reference after immediate forwarding.
+    $reference = $input->reference();
+}
 ```
 
 ## Acceptance scenarios

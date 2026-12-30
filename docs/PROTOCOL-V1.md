@@ -33,7 +33,7 @@ The successful selection object is exactly:
 
 The Client validates it using `Negotiator::acceptSelection()`: it must be both
 implemented and present in the original offer. Bind the selected version to the
-connection, then pass it to `Envelope::fromJson(..., negotiatedVersion: $version)`.
+connection and use [the shared live decoder](INTEGRATION.md) for all later frames.
 Reject application traffic before negotiation and never reinterpret a message
 under a different version. Bootstrap JSON is limited to 4 KiB by default.
 A bootstrap failure raises a fixed-code `ProtocolException`; the application
@@ -48,7 +48,10 @@ removing a version still requires the documented retirement decision.
 
 ## Envelope
 
-One UTF-8 JSON object per frame. Every envelope requires:
+The live decoder permits only `ping` and `pong` from this table. Other types
+remain available in the standalone historical codec. Use `DeliveryMessage`
+for live application traffic. Every envelope is one UTF-8 JSON object with
+the following fields.
 
 | Field | Representation |
 | --- | --- |
@@ -161,17 +164,23 @@ belong inside the opaque Client response, not in transport error vocabulary.
 configurable by the caller. This is a transport guard, not a fixed upload limit.
 Check the frame limit before accumulating a frame in a running application.
 `fromArray()` validates structure only; `toJson()` enforces the encoded byte cap.
-JSON depth is bounded at 32. Duplicate object keys (including escaped equivalent
+The codec checks syntax with depth 32 and scans before materializing the JSON
+tree. Allow up to 64 total containers including the root and 64 members per
+object or array. Strings do not count as nested structures. Metadata text
+excludes Unicode Cc, Zl, Zp, U+202A–U+202E and U+2066–U+2069. Opaque strings
+remain unchanged. The encoder preserves literal U+2028 and U+2029. Duplicate object keys (including escaped equivalent
 keys), invalid UTF-8, non-object roots, unexpected fields and wrong types fail.
 The duplicate-key scan skips string contents, including the opaque payload.
 
 Exceptions expose only fixed error codes and do not chain parser exceptions.
 Raw input parameters use PHP `SensitiveParameter`; envelope debug output redacts
-payloads. Explicit JSON serialization returns the wire content, so never log or
+payloads. Explicit `toJson()` returns the wire content, so never log or
 persist envelopes, payloads, traces containing object state, or serialized DTOs.
 These safeguards do not make arbitrary application logging safe.
 
-## Example
+## Historical envelope example
+
+Use the live example in [DELIVERY-V1.md](DELIVERY-V1.md) for actual requests.
 
 ```php
 use Trademinator\TelegramProtocol\Envelope;
@@ -197,13 +206,13 @@ $message = Envelope::fromArray([
     'payload' => 'synthetic fixture text',
 ]);
 $decoded = Envelope::fromJson($message->toJson(), negotiatedVersion: $version);
-// Hand $decoded->payload() to the authoritative Client without interpreting it.
+// Standalone fixture only. This request cannot be forwarded on a live socket.
 ```
 
 One-way Server announcements remain Server → Client → frontends. Their exact
 six-field schema and syslog severity are owned by the later announcement contract;
 P1 does not add fields to it or require acknowledgements. A Client may carry its
-rendered frontend output as an opaque `event`. Proxy reconnects cannot replay it.
+rendered frontend output as a P3 `notification`. Proxy reconnects cannot replay it.
 
 ## P2 companion contract
 
@@ -217,8 +226,7 @@ using the control contract before this document's bootstrap negotiation.
 [DELIVERY-V1.md](DELIVERY-V1.md) supplies separate `DeliveryMessage` records for
 progress, late responses, original deletion and the complete delivery workflow.
 It does not add fields, types, statuses or errors to P1 `Envelope`. Existing
-P1 wire fixtures remain valid and unchanged; adapters explicitly select the P3
-format rather than treating a protocol-1 negotiation as proof of P3 integration.
+P1 wire fixtures remain valid. The live decoder selects P3 for application data.
 
 ### P5 native persistence guard
 

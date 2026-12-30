@@ -11,6 +11,8 @@ enum FileKind: string
     case Reuse = 'file_reuse';
     case Uploaded = 'file_uploaded';
     case Invalidate = 'file_invalidate';
+    case Invalidated = 'file_invalidated';
+    case Failed = 'file_failed';
 
     /** @return list<string> */
     public function fields(): array
@@ -19,6 +21,8 @@ enum FileKind: string
             self::Offer, self::Invalidate => [],
             self::UploadRequired => ['reply_to', 'reason'],
             self::Reuse, self::Uploaded => ['reply_to', 'file_id'],
+            self::Invalidated => ['reply_to'],
+            self::Failed => ['reply_to', 'error'],
         };
     }
 }
