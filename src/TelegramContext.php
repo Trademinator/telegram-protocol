@@ -42,6 +42,15 @@ final readonly class TelegramContext implements \JsonSerializable
         return new self($data);
     }
 
+    public function equals(?self $other): bool
+    {
+        $a = $this->fields;
+        $b = $other?->fields ?? [];
+        ksort($a);
+        ksort($b);
+        return $a === $b;
+    }
+
     /** @return array<string, string> */
     public function jsonSerialize(): array
     {

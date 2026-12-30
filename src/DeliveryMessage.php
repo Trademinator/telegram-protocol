@@ -137,7 +137,7 @@ final readonly class DeliveryMessage implements \JsonSerializable
         }
         if (
             $original->kind !== DeliveryKind::Request
-            || $this->telegram?->jsonSerialize() != $original->telegram?->jsonSerialize()
+            || !$this->telegram?->equals($original->telegram)
         ) {
             throw new ProtocolException(ErrorCode::InvalidEnvelope);
         }
