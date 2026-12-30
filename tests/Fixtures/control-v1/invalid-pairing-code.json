@@ -1,0 +1,9 @@
+{
+  "protocol_version": "1",
+  "kind": "failure",
+  "instance_id": "instance-fixture",
+  "operation": "request_pairing",
+  "id": "invalid-pairing-code-result",
+  "reply_to": "request_pairing-request",
+  "error": "invalid_pairing_code"
+}

@@ -1,0 +1,8 @@
+{
+  "protocol_version": "1",
+  "kind": "request",
+  "instance_id": "instance-fixture",
+  "operation": "authenticate",
+  "id": "authenticate-request",
+  "secret": "0101010101010101010101010101010101010101010101010101010101010101"
+}

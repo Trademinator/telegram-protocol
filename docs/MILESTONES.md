@@ -27,6 +27,22 @@ See [VALIDATION.md](VALIDATION.md) for executed checks and remaining CI coverage
 P1 must preserve the immediate-delivery contract and all permanent requirements.
 Do not infer command permissions or financial semantics from payload content.
 
+## P2 — Authentication and registration contracts (implemented)
+
+Implemented pure control records for instance registration/authentication,
+credential rotation, registration revocation, pairing codes and requests,
+approval/denial/revocation, duplicate connections and authentication failures.
+The normative contract is [CONTROL-V1.md](CONTROL-V1.md).
+
+Acceptance: simulate complete registration/authentication/pairing exchanges with
+fixtures, preserve P1 compatibility, reject malformed control records and run
+`composer check`. Application storage, authentication and authorization remain
+out of scope; tests do not claim to enforce application state or live pairing.
+
+Planning order: T1 storage/configuration → P2 contracts → T2 WebSocket daemon →
+T3 Proxy registration/authentication. P2 can be validated standalone; it does not
+claim T1, T2 or T3 are implemented.
+
 ## Integration sequence
 
 Build the shared package and private Telegram Proxy in their respective projects.

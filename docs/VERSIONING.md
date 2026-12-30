@@ -38,3 +38,12 @@ Before tagging a package release, run `composer check`, review CI on supported
 PHP versions, update the changelog and document any API or wire changes.
 Version-retirement policy applies even during pre-1.0 package development.
 P0 contains no publishing workflow and is not a Packagist release.
+
+## P2 control contracts
+
+`CONTROL-V1.md` adds a separately decoded version-1 management format. Existing
+P1 envelopes and negotiation objects are unchanged and all P1 fixtures remain in
+the test suite. P1-only peers do not automatically support management operations.
+Routes/connection phase select the parser; there is no feature negotiation or
+fallback reinterpretation. Authentication precedes P1 bootstrap negotiation.
+Unknown control versions fail explicitly; no protocol has been retired.

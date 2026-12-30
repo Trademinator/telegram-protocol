@@ -1,0 +1,9 @@
+{
+  "protocol_version": "1",
+  "kind": "failure",
+  "instance_id": "instance-fixture",
+  "operation": "approve_pairing",
+  "id": "pairing-conflict-result",
+  "reply_to": "approve_pairing-request",
+  "error": "pairing_conflict"
+}

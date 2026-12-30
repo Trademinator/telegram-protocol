@@ -57,3 +57,12 @@ authenticated connection and perform immediate delivery or return an error.
 
 P1 tests exercise the contract in isolation. Live Telegram, Proxy, Client and
 Server integration belongs to their respective later milestones.
+
+## P2 boundary
+
+`ControlMessage` and its enums define separate version-1 registration,
+authentication and pairing management records. See `CONTROL-V1.md`. The package
+validates shape, representation and correlation only. Applications generate and
+verify secrets/codes, bind identities, enforce expiry/single use, persist approved
+metadata, assign permissions, revoke authority and manage connection replacement.
+P1 envelope and negotiation formats remain unchanged.

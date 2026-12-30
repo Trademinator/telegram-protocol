@@ -1,0 +1,9 @@
+{
+  "protocol_version": "1",
+  "kind": "failure",
+  "instance_id": "instance-fixture",
+  "operation": "revoke_instance",
+  "id": "internal-error-result",
+  "reply_to": "revoke_instance-request",
+  "error": "internal_error"
+}

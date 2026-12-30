@@ -1,0 +1,11 @@
+{
+  "protocol_version": "1",
+  "kind": "request",
+  "instance_id": "instance-fixture",
+  "operation": "publish_pairing_code",
+  "id": "publish_pairing_code-request",
+  "bot_id": "123456789",
+  "pairing_code": "fixture_CODE",
+  "issued_at": 1800000000,
+  "expires_at": 1800000600
+}

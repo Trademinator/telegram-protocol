@@ -204,3 +204,10 @@ One-way Server announcements remain Server → Client → frontends. Their exact
 six-field schema and syslog severity are owned by the later announcement contract;
 P1 does not add fields to it or require acknowledgements. A Client may carry its
 rendered frontend output as an opaque `event`. Proxy reconnects cannot replay it.
+
+## P2 companion contract
+
+Registration, authentication and pairing records are documented separately in
+[CONTROL-V1.md](CONTROL-V1.md). They are decoded by `ControlMessage`, not by this
+envelope parser. The P1 formats above remain unchanged. Applications authenticate
+using the control contract before this document's bootstrap negotiation.

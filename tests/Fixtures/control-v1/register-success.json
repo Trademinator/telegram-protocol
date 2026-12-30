@@ -1,0 +1,8 @@
+{
+  "protocol_version": "1",
+  "kind": "success",
+  "instance_id": "instance-fixture",
+  "operation": "register",
+  "id": "register-success",
+  "reply_to": "register-request"
+}

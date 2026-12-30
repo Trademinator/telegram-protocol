@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — P2 (2026-12-30)
+
+- Add separate version-1 control contracts for registration, authentication,
+  credential rotation/revocation and pairing-code publication/approval/denial/revocation.
+- Add bounded strict JSON decoding, fixed failures, scoped reply correlation,
+  secret/code debug redaction and blocked native serialization.
+- Document the Client-generated secret/code workflow, ten-minute single-use codes,
+  explicit WebUI approval and five-second duplicate-connection policy.
+- Add golden exchanges and malformed-input tests without changing P1 wire formats,
+  runtime dependencies, or Client/Server/Proxy application code.
+
 ## P1 — 2026-12-30
 
 - Implement transport protocol 1, immutable envelopes and strict JSON validation.

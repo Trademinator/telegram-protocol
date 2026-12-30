@@ -1,0 +1,9 @@
+{
+  "protocol_version": "1",
+  "kind": "failure",
+  "instance_id": "instance-fixture",
+  "operation": "rotate_credentials",
+  "id": "rotation-failure-result",
+  "reply_to": "rotate_credentials-request",
+  "error": "operation_failed"
+}

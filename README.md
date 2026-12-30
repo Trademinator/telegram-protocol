@@ -3,11 +3,16 @@
 Public, MIT-licensed Composer package: `trademinator/telegram-protocol`.
 Intended repository: `Trademinator/telegram-protocol`.
 
-**P1: transport protocol foundation.** Implements wire protocol `1`, immutable
+**P1–P2: transport and authentication contracts.** Implements wire protocol `1`, immutable
 validated envelopes, Telegram-native identifier context, opaque payloads,
 transport statuses/errors/priorities and protocol-only negotiation. Includes
 compatibility fixtures and negative validation tests. It does not run a Proxy.
-See [the wire contract and usage example](docs/PROTOCOL-V1.md).
+See [the envelope contract](docs/PROTOCOL-V1.md) and
+[P2 registration, authentication and pairing contracts](docs/CONTROL-V1.md).
+P2 adds strict control records for registration, credential rotation/revocation,
+pairing approval/denial/revocation and authentication/connection failures.
+It defines structures and correlation only; applications enforce authentication,
+expiry, single use, approval and connection ownership.
 
 ## Requirements and checks
 

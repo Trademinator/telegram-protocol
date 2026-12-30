@@ -1,0 +1,9 @@
+{
+  "protocol_version": "1",
+  "kind": "failure",
+  "instance_id": "instance-fixture",
+  "operation": "register",
+  "id": "rate-limited-result",
+  "reply_to": "register-request",
+  "error": "rate_limited"
+}

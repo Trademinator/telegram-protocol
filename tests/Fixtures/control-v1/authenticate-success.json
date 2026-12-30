@@ -1,0 +1,8 @@
+{
+  "protocol_version": "1",
+  "kind": "success",
+  "instance_id": "instance-fixture",
+  "operation": "authenticate",
+  "id": "authenticate-success",
+  "reply_to": "authenticate-request"
+}

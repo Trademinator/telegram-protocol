@@ -1,0 +1,11 @@
+{
+  "protocol_version": "1",
+  "kind": "success",
+  "instance_id": "instance-fixture",
+  "operation": "deny_pairing",
+  "id": "deny_pairing-success",
+  "reply_to": "deny_pairing-request",
+  "pairing_id": "pairing-fixture",
+  "bot_id": "123456789",
+  "user_id": "987654321"
+}

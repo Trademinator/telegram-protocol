@@ -1,0 +1,9 @@
+{
+  "protocol_version": "1",
+  "kind": "success",
+  "instance_id": "instance-fixture",
+  "operation": "publish_pairing_code",
+  "id": "publish_pairing_code-success",
+  "reply_to": "publish_pairing_code-request",
+  "bot_id": "123456789"
+}

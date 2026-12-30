@@ -1,0 +1,9 @@
+{
+  "protocol_version": "1",
+  "kind": "failure",
+  "instance_id": "instance-fixture",
+  "operation": "authenticate",
+  "id": "duplicate-connection-result",
+  "reply_to": "authenticate-request",
+  "error": "connection_conflict"
+}

@@ -1,0 +1,11 @@
+{
+  "protocol_version": "1",
+  "kind": "success",
+  "instance_id": "instance-fixture",
+  "operation": "request_pairing",
+  "id": "request_pairing-success",
+  "reply_to": "request_pairing-request",
+  "pairing_id": "pairing-fixture",
+  "bot_id": "123456789",
+  "user_id": "987654321"
+}

@@ -1,4 +1,39 @@
-# P1 validation
+# Validation records
+
+## P2 — 2026-12-30
+
+Applied to `/home/dieu/Projects/trademinator/telegram-protocol` on Andres against
+clean P1 commit `75cbe365aca2eddf28f1ef686ae24bdd18d04756`. Every modified file's
+preimage was verified before writing; new paths were checked for conflicts.
+The P1 baseline passed 128 tests / 273 assertions before P2 was applied.
+
+| Check | Result |
+| --- | --- |
+| `composer check` | Passed on PHP 8.5.13 |
+| Strict manifest/lockfile validation | Passed; dependencies/lockfile unchanged |
+| Optimized PSR-4 autoload generation | Passed |
+| PHP syntax checks | Passed for all 22 source/test/tool PHP files |
+| PSR-12 | Passed without warnings |
+| PHPUnit 12.5.52 | Passed: 773 tests, 2,264 assertions |
+| `composer check-platform-reqs` | Passed |
+| `git diff --check` | Passed |
+| P1 runtime code and golden fixtures | Unchanged; original tests still pass |
+
+P2 has 27 synthetic golden control records spanning all nine operations and all
+nine control failures. Tests simulate registration/authentication, negotiation,
+pairing publication/request/approval/denial, rotation and both revocations.
+Negative checks cover missing/null/unexpected fields, malformed JSON, duplicate
+keys, version rejection, secret/code representations, scoped identifiers, exact
+ten-minute intervals/overflow, size bounds, correlation, redaction and blocked
+native serialization. Successful parsing does not prove application authorization
+or state changes: no real credentials, Telegram requests or live services are used.
+
+Actual PHP 8.3/8.4 execution and lowest/latest dependency resolution were not run
+for P2. The existing GitHub Actions matrix covers these when pushed. P2 has not
+been pushed, tagged or published in this implementation step; no remote CI result
+is claimed. No Client, Server or Proxy application implementation was changed.
+
+## P1 validation
 
 Performed on 2026-12-30 in an isolated temporary directory on Alma.
 P0 source was verified byte for byte against every GitHub blob at commit

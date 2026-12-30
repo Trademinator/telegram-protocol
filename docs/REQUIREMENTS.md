@@ -67,3 +67,22 @@ document does not invent their wire representation.
 The Client's previously agreed handling of `/pause` remains Client-owned.
 It does not authorize a Proxy-side pause queue or command-specific exception
 to opaque transport.
+
+## TP4/TP6 details carried forward for P2
+
+The Client generates the random 256-bit instance secret and protects it locally;
+the Proxy stores only a secure hash. The same credentials authenticate HTTPS/WSS.
+Open registration cannot overwrite an existing registration. Authenticated local
+administrator rotation invalidates the old secret while preserving pairings;
+revocation removes access. Losing the secret requires re-registration/re-pairing.
+
+The Client generates/displays a single-use pairing code valid for ten minutes.
+The Telegram user sends `/pair CODE`; the verified Telegram identity is forwarded
+to the Client. The WebUI administrator explicitly approves and assigns permissions,
+then the Client confirms pairing. Multiple users/instances and WebUI revocation
+are supported. Session IDs are lookup mechanisms, never proof of identity.
+Session continuity cannot extend authentication/TOTP validity, restore
+confirmations, circumvent revocation, replay operations or override authorization.
+
+P2 defines structures only in `CONTROL-V1.md`; application implementation enforces
+these requirements. Credentials/codes are never logged or retained as text.

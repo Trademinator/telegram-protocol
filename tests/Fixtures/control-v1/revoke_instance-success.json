@@ -1,0 +1,8 @@
+{
+  "protocol_version": "1",
+  "kind": "success",
+  "instance_id": "instance-fixture",
+  "operation": "revoke_instance",
+  "id": "revoke_instance-success",
+  "reply_to": "revoke_instance-request"
+}
