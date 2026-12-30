@@ -1,0 +1,7 @@
+{
+  "protocol_version": "1",
+  "type": "ping",
+  "id": "transport-1",
+  "instance_id": "instance-fixture",
+  "priority": "normal"
+}

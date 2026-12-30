@@ -1,0 +1,8 @@
+{
+  "protocol_version": "1",
+  "type": "pong",
+  "id": "transport-2",
+  "instance_id": "instance-fixture",
+  "priority": "normal",
+  "reply_to": "transport-1"
+}

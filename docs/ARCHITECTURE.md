@@ -6,7 +6,7 @@ This package supplies shared transport contracts for the Client and Proxy.
 Runtime code uses PHP only. It does not boot Laravel, open sockets, contact
 Telegram, manage Redis sessions, persist records or execute commands.
 
-P0 defines the repository. P1 will introduce transport versions, message types,
+P0 defines the repository. P1 implements transport protocol `1`, message types,
 statuses, errors, priorities, envelopes, validators and compatibility tests.
 Transport metadata can be validated; payload contents remain opaque.
 
@@ -47,9 +47,13 @@ This Server retrieval is not a Proxy offline-delivery queue. The announcement
 body remains opaque to the Proxy. Severity can guide frontend presentation;
 announcements cannot execute trades or change daemon policy.
 
-## P0 boundary
+## P1 boundary
 
-No production protocol objects or credentials exist in this milestone. Empty
-`src/` avoids claiming an API before the P1 contract is defined. The initial
-tests exercise package installation/autoloading and protect the dependency,
-PHP and license boundaries. They do not claim end-to-end transport coverage.
+`docs/PROTOCOL-V1.md` defines the wire contract. Pure value objects and validators
+have no network, storage, retry or queue side effects. Bootstrap selects a common
+implemented protocol; it never authenticates or grants application permissions.
+The Proxy/Client must bind the negotiated version and routing metadata to their
+authenticated connection and perform immediate delivery or return an error.
+
+P1 tests exercise the contract in isolation. Live Telegram, Proxy, Client and
+Server integration belongs to their respective later milestones.

@@ -14,11 +14,15 @@ Acceptance: the package installs standalone and initial checks pass. The local
 validation record states what was actually executed; remote GitHub CI remains
 pending until the repository is created and uploaded.
 
-## P1 — Transport protocol foundation (next, not implemented)
+## P1 — Transport protocol foundation (implemented)
 
-Define protocol versions, message types, statuses, errors and priorities;
-envelopes and their validation; Telegram-native identifier handling and opaque
-payload carriage; version negotiation and compatibility tests.
+Implemented protocol `1`, message types, delivery statuses, errors and priorities;
+immutable validated envelopes; Telegram-native identifier handling and opaque
+payload carriage; protocol negotiation, golden fixtures and negative tests.
+The normative contract is [PROTOCOL-V1.md](PROTOCOL-V1.md).
+
+Acceptance: `composer check`, platform checks and a clean runtime-only install.
+See [VALIDATION.md](VALIDATION.md) for executed checks and remaining CI coverage.
 
 P1 must preserve the immediate-delivery contract and all permanent requirements.
 Do not infer command permissions or financial semantics from payload content.

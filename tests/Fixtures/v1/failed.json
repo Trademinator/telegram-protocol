@@ -1,0 +1,10 @@
+{
+  "protocol_version": "1",
+  "type": "receipt",
+  "id": "receipt-1",
+  "instance_id": "instance-fixture",
+  "priority": "normal",
+  "reply_to": "transport-1",
+  "status": "failed",
+  "error": "client_unavailable"
+}

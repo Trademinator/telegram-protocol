@@ -10,8 +10,8 @@ wider Trademinator Telegram Proxy project.
 - Never add Client/Server/Proxy application implementation to this repository.
 - Keep payload contents opaque. No trading policy, permission decisions, TOTP
   validation, exchange logic, queues, replay or offline response snapshots.
-- Do not invent protocol capabilities or compatibility guarantees. P0 has no
-  implemented wire version; P1 owns envelopes, validation and negotiation.
+- Preserve protocol `1` as documented in `docs/PROTOCOL-V1.md`. Do not invent
+  capabilities, retire versions implicitly or claim unsupported compatibility.
 - Never commit credentials, message contents, TOTP values or real account data.
 - Update documentation and compatibility tests with contract changes.
 - Run `composer check` before handoff. Report checks that could not run.

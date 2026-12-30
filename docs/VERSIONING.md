@@ -24,11 +24,13 @@ A package major bump alone does not authorize retiring a wire protocol.
 - Compatibility tests must cover supported old/new combinations, unsupported
   versions and missing/invalid version metadata.
 
-## P0 status
+## P1 status
 
-P0 publishes no implemented protocol version, envelope, handshake, status or
-error code. Those are P1 deliverables. Do not advertise protocol `1` or claim
-interoperability just because the Composer scaffold can install.
+Protocol `1` is implemented and documented in `PROTOCOL-V1.md`. No other protocol
+version is implemented or retired. Compatibility fixtures cover version 1 peers,
+a future offer retaining version 1, unknown-only offers, and malformed metadata.
+A future version in a test is an advertisement, not an implemented contract.
+Live Client/Proxy interoperability remains an integration milestone.
 
 ## Release discipline
 

@@ -3,10 +3,11 @@
 Public, MIT-licensed Composer package: `trademinator/telegram-protocol`.
 Intended repository: `Trademinator/telegram-protocol`.
 
-**P0: repository foundation.** This archive provides package configuration,
-PSR-4 autoloading, coding standards, initial tests, CI and permanent architecture
-requirements. It does not yet implement a wire protocol or a running Proxy.
-`src/` is intentionally empty until P1. No usable protocol version is advertised.
+**P1: transport protocol foundation.** Implements wire protocol `1`, immutable
+validated envelopes, Telegram-native identifier context, opaque payloads,
+transport statuses/errors/priorities and protocol-only negotiation. Includes
+compatibility fixtures and negative validation tests. It does not run a Proxy.
+See [the wire contract and usage example](docs/PROTOCOL-V1.md).
 
 ## Requirements and checks
 
@@ -43,7 +44,7 @@ not in this package. Client and Server development stays in their repositories.
 - [Architecture](docs/ARCHITECTURE.md)
 - [Permanent requirements and TP1–TP19 index](docs/REQUIREMENTS.md)
 - [Protocol versioning policy](docs/VERSIONING.md)
-- [P0 acceptance and next step](docs/MILESTONES.md)
+- [Package milestones](docs/MILESTONES.md)
 - [Upload this foundation to GitHub](docs/GITHUB-IMPORT.md)
 - [Validation results](docs/VALIDATION.md)
 - [Contributing](CONTRIBUTING.md)

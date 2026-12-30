@@ -1,31 +1,32 @@
-# Import P0 into GitHub
+# Apply P1 to the repository
 
-Create the public repository `Trademinator/telegram-protocol`. Leave GitHub's
-README, license and .gitignore initialization unchecked because this archive
-already includes them. The private `telegram-proxy` repository is a later step.
+Repository: `Trademinator/telegram-protocol`. P1 was developed against P0 commit
+`fe5a283e0addbd23ce5a8f8507d916a5d4769d45`.
 
-GitHub does not unpack an uploaded tarball into source files. Extract the
-archive locally, then push the extracted contents. Run these commands from the
-directory containing the downloaded archive:
+For the existing P0 checkout, use the incremental patch from the repository root
+(adjust the path to the downloaded patch):
 
 ```sh
-tar -xzf trademinator-telegram-protocol-P0.tar.gz
-cd telegram-protocol
-git init -b main
+git switch -c p1-transport-foundation
+git apply --check /path/to/trademinator-telegram-protocol-P1.patch
+git apply /path/to/trademinator-telegram-protocol-P1.patch
+composer install
+composer check
 git add .
-git commit -m "Initialize Telegram protocol package foundation (P0)"
-git remote add origin git@github.com:Trademinator/telegram-protocol.git
-git push -u origin main
+git commit -m "Implement transport protocol foundation (P1)"
+git push -u origin p1-transport-foundation
 ```
 
-Use the repository URL provided by GitHub if you create it under a different
-owner or use HTTPS authentication. `git add .` includes the required dotfiles,
-especially `.github/workflows/ci.yml`; do not upload only the visible files.
+Open a pull request into `main` and inspect GitHub Actions for PHP 8.3, 8.4 and
+8.5 before merging. If patch checking fails, inspect the local changes and base
+revision rather than forcing the patch.
 
-Alternatively, extract and use GitHub's file uploader to place the files in
-the repository root, preserving directory structure and dotfiles. Do not place
-the outer `telegram-protocol/` folder one level below the repository root.
+The complete archive is an alternative for a fresh checkout/import. Extract
+`trademinator-telegram-protocol-P1.tar.gz`; its `telegram-protocol/` directory
+contains the repository root, including dotfiles, tests and lockfile. GitHub does
+not unpack an uploaded tarball into source files. Preserve directory structure
+and place contents at the repository root, not one level below it.
 
-After upload, inspect the Actions tab. CI runs checks on PHP 8.3, 8.4 and 8.5.
-This handoff does not create a GitHub repository, push code, tag a release or
-publish to Packagist. Start P1 after the baseline CI is green.
+The archive excludes Git history, dependencies and caches. This handoff does not
+push GitHub changes, tag a release or publish to Packagist. Proxy application,
+Client and Server integration belong to their separate projects.
