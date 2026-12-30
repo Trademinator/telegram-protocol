@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — P3 (2026-12-30)
+
+- Add separate immutable delivery records for input, responses, progress, late
+  responses, delivery receipts, original-message deletion and notifications.
+- Add payload-free correlation references, strict instance/Telegram attribution,
+  uncertain-outcome reporting and optional rate-limit guidance.
+- Reject acknowledgement loops, invalid deletion targets and malformed metadata;
+  redact debug bodies and block native delivery-message persistence.
+- Add golden delivery scenarios and compatibility tests; preserve P1/P2 formats
+  and all application ownership boundaries.
+
 ## Unreleased — P2 (2026-12-30)
 
 - Add separate version-1 control contracts for registration, authentication,

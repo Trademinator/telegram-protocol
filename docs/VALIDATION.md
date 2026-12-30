@@ -1,5 +1,35 @@
 # Validation records
 
+## P3 — 2026-12-30
+
+Implemented on Andres against clean P2 commit
+`3ccd45ed031758421269dc63d4d87974d3ec0d69`, matching `origin/main` before changes.
+The unchanged P2 baseline passed 773 tests / 2,264 assertions. P2's GitHub push
+workflow `52783877149` was also verified successful before the P3 handoff.
+
+| Check | Result |
+| --- | --- |
+| `composer check` | Passed on PHP 8.5.13 |
+| Strict Composer validation / optimized PSR-4 | Passed |
+| PHP syntax / PSR-12 | Passed: 26 PHP files, no warnings |
+| PHPUnit 12.5.52 | Passed: 1,173 tests, 4,445 assertions |
+| `composer check-platform-reqs` | Passed |
+| `git diff --check` | Passed |
+| Existing P1/P2 source, tests, fixtures, dependencies | Unchanged |
+
+Fourteen synthetic golden records cover seven delivery kinds and seven failures.
+Tests validate immediate delivery, progress, uncertain timeout, late response,
+original deletion, notifications, rate-limit guidance, payload-free references,
+instance/Telegram correlation, acknowledgement loops, opaque body preservation,
+invalid/deep/duplicate JSON, size limits, privacy and native persistence rejection.
+The new parser remains distinct from both unchanged P1/P2 formats.
+
+Local execution used PHP 8.5.13 only. The existing GitHub Actions workflow runs
+PHP 8.3/8.4/8.5 locked dependencies, PHP 8.3 lowest and PHP 8.5 latest on push;
+its result is reported separately after publication. No tag or package release
+is part of P3. No Client, Server or Proxy application implementation, live
+Telegram delivery, deployment, queues, timers or storage was added or tested.
+
 ## P2 — 2026-12-30
 
 Applied to `/home/dieu/Projects/trademinator/telegram-protocol` on Andres against

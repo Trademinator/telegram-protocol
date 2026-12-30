@@ -1,0 +1,11 @@
+{
+    "protocol_version": "1",
+    "kind": "receipt",
+    "id": "rate_limited-1",
+    "instance_id": "instance-alpha",
+    "priority": "normal",
+    "reply_to": "request-1",
+    "status": "failed",
+    "error": "rate_limited",
+    "retry_after_seconds": 30
+}

@@ -43,6 +43,22 @@ Planning order: T1 storage/configuration → P2 contracts → T2 WebSocket daemo
 T3 Proxy registration/authentication. P2 can be validated standalone; it does not
 claim T1, T2 or T3 are implemented.
 
+## P3 — Delivery and response contracts (implemented)
+
+Implemented separately decoded delivery records for incoming Telegram input,
+outgoing responses, multi-instance attribution, acknowledgements, progress,
+late output, offline failures, uncertain outcomes, original-message deletion,
+rate-limit responses and one-way notifications. Payload-free references support
+correlation after immediate forwarding/disposal of the original body.
+The normative contract is [DELIVERY-V1.md](DELIVERY-V1.md).
+
+Acceptance: validated TP9/TP10/TP17 transport representations, golden scenarios,
+negative validation/correlation tests, P1/P2 compatibility and `composer check`.
+No Proxy queues, command interpretation, TOTP checks or Client/Server code.
+
+Planning order: T4 delivery/routing → P3 contracts → P4. These contracts can be
+validated standalone; P3 does not claim T4 or live Client integration is complete.
+
 ## Integration sequence
 
 Build the shared package and private Telegram Proxy in their respective projects.

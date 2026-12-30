@@ -66,3 +66,13 @@ validates shape, representation and correlation only. Applications generate and
 verify secrets/codes, bind identities, enforce expiry/single use, persist approved
 metadata, assign permissions, revoke authority and manage connection replacement.
 P1 envelope and negotiation formats remain unchanged.
+
+## P3 boundary
+
+`DeliveryMessage` defines a separate delivery format in `DELIVERY-V1.md`.
+`DeliveryReference` preserves only correlation metadata after the body is dropped.
+The package validates attribution and reply relationships; applications still
+bind authenticated identity, outstanding state, deadlines, connection freshness
+and actual Telegram delivery/deletion. Notifications remain one-way and immediate.
+No transport service, queue, timer, replay, financial semantics or new runtime
+dependency is introduced. P1 and P2 contracts remain unchanged.

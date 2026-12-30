@@ -211,3 +211,11 @@ Registration, authentication and pairing records are documented separately in
 [CONTROL-V1.md](CONTROL-V1.md). They are decoded by `ControlMessage`, not by this
 envelope parser. The P1 formats above remain unchanged. Applications authenticate
 using the control contract before this document's bootstrap negotiation.
+
+## P3 companion contract
+
+[DELIVERY-V1.md](DELIVERY-V1.md) supplies separate `DeliveryMessage` records for
+progress, late responses, original deletion and the complete delivery workflow.
+It does not add fields, types, statuses or errors to P1 `Envelope`. Existing
+P1 wire fixtures remain valid and unchanged; adapters explicitly select the P3
+format rather than treating a protocol-1 negotiation as proof of P3 integration.

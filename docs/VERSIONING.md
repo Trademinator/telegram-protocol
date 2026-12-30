@@ -47,3 +47,11 @@ the test suite. P1-only peers do not automatically support management operations
 Routes/connection phase select the parser; there is no feature negotiation or
 fallback reinterpretation. Authentication precedes P1 bootstrap negotiation.
 Unknown control versions fail explicitly; no protocol has been retired.
+
+## P3 delivery contracts
+
+`DELIVERY-V1.md` adds an explicitly decoded delivery companion format. All P1/P2
+wire representations and fixtures remain unchanged. Adapters must integrate the
+P3 format explicitly on their delivery route/phase; a protocol-1 selection alone
+does not establish that a pre-P3 application implements this format. There is no
+fallback reinterpretation, capability negotiation or implicit version retirement.

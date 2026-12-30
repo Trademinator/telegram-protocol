@@ -1,0 +1,10 @@
+{
+    "protocol_version": "1",
+    "kind": "receipt",
+    "id": "payload_too_large-1",
+    "instance_id": "instance-alpha",
+    "priority": "normal",
+    "reply_to": "request-1",
+    "status": "failed",
+    "error": "payload_too_large"
+}

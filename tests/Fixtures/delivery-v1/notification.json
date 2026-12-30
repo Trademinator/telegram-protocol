@@ -1,0 +1,12 @@
+{
+    "protocol_version": "1",
+    "kind": "notification",
+    "id": "notification-1",
+    "instance_id": "instance-alpha",
+    "priority": "normal",
+    "telegram": {
+        "bot_id": "123456789",
+        "chat_id": "-1001234567890"
+    },
+    "payload": "Synthetic one-way notification 🔔"
+}
